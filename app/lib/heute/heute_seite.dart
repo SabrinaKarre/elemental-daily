@@ -3,11 +3,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../daten/modell.dart';
 import '../design.dart';
 import '../zustand.dart';
 import 'bakti.dart';
+import '../zahlen.dart';
+import '../zutaten_bearbeiten.dart';
 import 'bakti_spruch.dart';
 import 'eintrag_bearbeiten.dart';
 
@@ -52,6 +55,7 @@ class _HeuteSeiteState extends State<HeuteSeite> {
       context,
       eintrag: eintrag,
       neu: false,
+      zutaten: widget.zustand.zutaten,
     );
     switch (ergebnis) {
       case Gespeichert(:final eintrag):
@@ -103,12 +107,20 @@ class _HeuteSeiteState extends State<HeuteSeite> {
       minuten: minuten,
       mengen: ersterShake == null ? null : Map.of(ersterShake.mengen),
     );
-    final ergebnis = await eintragBearbeiten(context, eintrag: neu, neu: true);
+    final ergebnis = await eintragBearbeiten(
+      context,
+      eintrag: neu,
+      neu: true,
+      zutaten: widget.zustand.zutaten,
+    );
     if (ergebnis case Gespeichert(:final eintrag)) {
-      // Nur Shakes haben Mengen.
-      if (eintrag.art != EintragArt.shake) eintrag.mengen.clear();
       widget.zustand.eintragSpeichern(eintrag);
     }
+  }
+
+  Future<void> _zutatenAnlegen() async {
+    final zutaten = await zutatenBearbeiten(context, widget.zustand.zutaten);
+    if (zutaten != null) widget.zustand.zutatenSpeichern(zutaten);
   }
 
   void _alsVorlageSpeichern() {
@@ -161,9 +173,19 @@ class _HeuteSeiteState extends State<HeuteSeite> {
                 if (offene.isNotEmpty) ...[
                   const SizedBox(height: 14),
                   _AlsNaechstes(
+                    // Neuer Schlüssel je Eintrag: Die Mengen klappen zu,
+                    // sobald der nächste Punkt drankommt.
+                    key: ValueKey(offene.first.id),
                     eintrag: offene.first,
                     onErledigt: () => _abhaken(offene.first, erledigt: true),
                     onBearbeiten: () => _bearbeiten(offene.first),
+                    mengen: offene.first.art != EintragArt.shake
+                        ? null
+                        : _IstMengen(
+                            zustand: zustand,
+                            shake: offene.first,
+                            onZutatenAnlegen: _zutatenAnlegen,
+                          ),
                   ),
                 ],
                 const SizedBox(height: 14),
@@ -342,14 +364,19 @@ class _BaktiKarte extends StatelessWidget {
 
 class _AlsNaechstes extends StatelessWidget {
   const _AlsNaechstes({
+    super.key,
     required this.eintrag,
     required this.onErledigt,
     required this.onBearbeiten,
+    this.mengen,
   });
 
   final PlanEintrag eintrag;
   final VoidCallback onErledigt;
   final VoidCallback onBearbeiten;
+
+  /// Bei Shakes: der aufklappbare Bereich für die Ist-Mengen.
+  final Widget? mengen;
 
   @override
   Widget build(BuildContext context) {
@@ -359,68 +386,318 @@ class _AlsNaechstes extends StatelessWidget {
         color: koralle,
         borderRadius: BorderRadius.circular(28),
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onBearbeiten,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [_kopfzeile(), ?mengen],
+      ),
+    );
+  }
+
+  Widget _kopfzeile() {
+    return Row(
+      children: [
+        Expanded(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onBearbeiten,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'ALS NÄCHSTES · ${eintrag.uhrzeit}',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1,
+                    color: koralleTextGedaempft,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  eintrag.name,
+                  style: const TextStyle(
+                    fontSize: 21,
+                    fontWeight: FontWeight.w900,
+                    color: koralleText,
+                  ),
+                ),
+                if (eintrag.hinweis.isNotEmpty) ...[
+                  const SizedBox(height: 2),
                   Text(
-                    'ALS NÄCHSTES · ${eintrag.uhrzeit}',
+                    eintrag.hinweis,
                     style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 1,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
                       color: koralleTextGedaempft,
                     ),
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    eintrag.name,
-                    style: const TextStyle(
-                      fontSize: 21,
-                      fontWeight: FontWeight.w900,
-                      color: koralleText,
-                    ),
-                  ),
-                  if (eintrag.hinweis.isNotEmpty) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      eintrag.hinweis,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: koralleTextGedaempft,
-                      ),
-                    ),
-                  ],
                 ],
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        _NachgebenderKnopf(
+          onTap: onErledigt,
+          child: Container(
+            height: 48,
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: gelb,
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: const Text(
+              'Erledigt',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w900,
+                color: gelbText,
               ),
             ),
           ),
-          const SizedBox(width: 10),
-          _NachgebenderKnopf(
-            onTap: onErledigt,
-            child: Container(
-              height: 48,
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: gelb,
-                borderRadius: BorderRadius.circular(24),
-              ),
-              child: const Text(
-                'Erledigt',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w900,
-                  color: gelbText,
-                ),
-              ),
+        ),
+      ],
+    );
+  }
+}
+
+/// „Ist-Mengen anpassen“: tatsächlich abgemessene Gramm eintragen, die
+/// Kalorien rechnen sich sofort neu.
+class _IstMengen extends StatefulWidget {
+  const _IstMengen({
+    required this.zustand,
+    required this.shake,
+    required this.onZutatenAnlegen,
+  });
+
+  final AppZustand zustand;
+  final PlanEintrag shake;
+  final VoidCallback onZutatenAnlegen;
+
+  @override
+  State<_IstMengen> createState() => _IstMengenState();
+}
+
+class _IstMengenState extends State<_IstMengen> {
+  bool _offen = false;
+
+  @override
+  Widget build(BuildContext context) {
+    const hell = Color(0xFFFFE3DA);
+    final zustand = widget.zustand;
+    final tag = zustand.heute;
+    final zutaten = zustand.zutaten;
+    final mengen = tag.mengenFuer(widget.shake);
+    final angepasst = tag.istMengen.containsKey(widget.shake.id);
+    const klein = TextStyle(
+      fontSize: 13,
+      fontWeight: FontWeight.w700,
+      color: koralleTextGedaempft,
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 6),
+        TextButton(
+          onPressed: () => setState(() => _offen = !_offen),
+          style: TextButton.styleFrom(
+            foregroundColor: koralleText,
+            padding: EdgeInsets.zero,
+            minimumSize: const Size(0, 36),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+          child: Text(
+            _offen ? 'Mengen zuklappen ▴' : 'Ist-Mengen anpassen ▾',
+            style: const TextStyle(
+              fontFamily: 'Nunito',
+              fontSize: 13,
+              fontWeight: FontWeight.w900,
+              decoration: TextDecoration.underline,
             ),
+          ),
+        ),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+          alignment: Alignment.topCenter,
+          child: !_offen
+              ? const SizedBox(width: double.infinity)
+              : zutaten.isEmpty
+              ? Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Lege zuerst deine Zutaten an, dann kannst du hier die abgemessenen Mengen eintragen.',
+                        style: klein,
+                      ),
+                      const SizedBox(height: 8),
+                      FilledButton(
+                        onPressed: widget.onZutatenAnlegen,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: hell,
+                          foregroundColor: koralleText,
+                          textStyle: const TextStyle(
+                            fontFamily: 'Nunito',
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                        child: const Text('Zutaten anlegen'),
+                      ),
+                    ],
+                  ),
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 4),
+                    GridView.count(
+                      crossAxisCount: 2,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      mainAxisSpacing: 8,
+                      crossAxisSpacing: 8,
+                      childAspectRatio: 2.6,
+                      children: [
+                        for (final zutat in zutaten)
+                          _GrammFeld(
+                            key: ValueKey('${widget.shake.id}-${zutat.id}'),
+                            name: zutat.name,
+                            gramm: mengen[zutat.id] ?? 0,
+                            onGeaendert: (gramm) => zustand.istMengeSetzen(
+                              widget.shake.id,
+                              zutat.id,
+                              gramm,
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Dieser Shake: ${kcalText(kalorien(mengen, zutaten))}'
+                      '${angepasst ? ' (geplant ${kcalText(kalorien(widget.shake.mengen, zutaten))})' : ''}',
+                      style: klein.copyWith(fontWeight: FontWeight.w900),
+                    ),
+                    Text(
+                      'Heute gesamt: ${kcalText(zustand.kalorienHeute)} '
+                      'von ${kcalText(zustand.daten.einstellungen.tagesziel.toDouble())}',
+                      style: klein,
+                    ),
+                    Wrap(
+                      children: [
+                        if (angepasst)
+                          TextButton(
+                            onPressed: () {
+                              zustand.istMengenZuruecksetzen(widget.shake.id);
+                              // Felder neu aufbauen, damit sie die
+                              // geplanten Werte zeigen.
+                              setState(() {});
+                            },
+                            style: TextButton.styleFrom(
+                              foregroundColor: koralleText,
+                              padding: EdgeInsets.zero,
+                            ),
+                            child: const Text('Geplante Mengen nehmen'),
+                          ),
+                        TextButton(
+                          onPressed: widget.onZutatenAnlegen,
+                          style: TextButton.styleFrom(
+                            foregroundColor: koralleText,
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                          ),
+                          child: const Text('Zutaten bearbeiten'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Ein Eingabefeld für Gramm auf hellem Korallen-Hintergrund.
+class _GrammFeld extends StatefulWidget {
+  const _GrammFeld({
+    super.key,
+    required this.name,
+    required this.gramm,
+    required this.onGeaendert,
+  });
+
+  final String name;
+  final double gramm;
+  final void Function(double) onGeaendert;
+
+  @override
+  State<_GrammFeld> createState() => _GrammFeldState();
+}
+
+class _GrammFeldState extends State<_GrammFeld> {
+  late final _text = TextEditingController(text: zahlText(widget.gramm));
+
+  @override
+  void didUpdateWidget(_GrammFeld alt) {
+    super.didUpdateWidget(alt);
+    // Von außen geändert (z. B. „Geplante Mengen nehmen“): Feld nachziehen,
+    // aber nicht, während gerade getippt wird.
+    if (zahlLesen(_text.text) != widget.gramm && widget.gramm != alt.gramm) {
+      _text.text = zahlText(widget.gramm);
+    }
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFE3DA),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            widget.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              color: koralleTextGedaempft,
+            ),
+          ),
+          TextField(
+            controller: _text,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+            ],
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w900,
+              color: koralleText,
+            ),
+            decoration: const InputDecoration(
+              isDense: true,
+              border: InputBorder.none,
+              contentPadding: EdgeInsets.zero,
+              suffixText: 'g',
+            ),
+            onChanged: (text) {
+              if (zahlLesen(text) case final gramm?) widget.onGeaendert(gramm);
+            },
           ),
         ],
       ),

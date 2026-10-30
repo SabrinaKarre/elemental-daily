@@ -10,6 +10,13 @@ final morgens = DateTime(2026, 11, 2, 7, 0);
 AppZustand neuerZustand() =>
     AppZustand(AppDaten(angelegtAm: morgens), uhr: () => morgens);
 
+/// Test-Bildschirm so hoch wie ein Handy, damit alles sichtbar ist.
+void handyGross(WidgetTester tester) {
+  tester.view.physicalSize = const Size(1080, 3000);
+  tester.view.devicePixelRatio = 2.6;
+  addTearDown(tester.view.reset);
+}
+
 List<String> zeiten(AppZustand z) =>
     z.sortierterPlan(z.heute).map((e) => '${e.uhrzeit} ${e.name}').toList();
 
@@ -91,10 +98,7 @@ void main() {
 
   group('In der Heute-Ansicht', () {
     testWidgets('Zeile antippen, umbenennen, speichern', (tester) async {
-      // Hoch wie ein Handy, damit der Knopf unter der Liste sichtbar ist.
-      tester.view.physicalSize = const Size(1080, 3000);
-      tester.view.devicePixelRatio = 2.6;
-      addTearDown(tester.view.reset);
+      handyGross(tester);
       final z = neuerZustand();
       await tester.pumpWidget(ElementalDailyApp(zustand: z));
 
@@ -147,6 +151,7 @@ void main() {
     });
 
     testWidgets('Zeile löschen und rückgängig machen', (tester) async {
+      handyGross(tester);
       final z = neuerZustand();
       await tester.pumpWidget(ElementalDailyApp(zustand: z));
 

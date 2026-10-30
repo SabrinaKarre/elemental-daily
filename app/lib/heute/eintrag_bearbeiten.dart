@@ -1,9 +1,11 @@
 // Fenster zum Bearbeiten einer Zeile im Tagesplan, und die Uhrzeit-Auswahl.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../daten/modell.dart';
 import '../design.dart';
+import '../zahlen.dart';
 
 /// Was im Bearbeiten-Fenster gewählt wurde.
 sealed class Bearbeitung {}
@@ -29,6 +31,7 @@ Future<Bearbeitung?> eintragBearbeiten(
   BuildContext context, {
   required PlanEintrag eintrag,
   required bool neu,
+  required List<Zutat> zutaten,
 }) => showModalBottomSheet<Bearbeitung>(
   context: context,
   isScrollControlled: true,
@@ -36,7 +39,8 @@ Future<Bearbeitung?> eintragBearbeiten(
   shape: const RoundedRectangleBorder(
     borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
   ),
-  builder: (_) => _BearbeitenFenster(eintrag: eintrag.kopie(), neu: neu),
+  builder: (_) =>
+      _BearbeitenFenster(eintrag: eintrag.kopie(), neu: neu, zutaten: zutaten),
 );
 
 /// Uhrzeit-Auswahl im 24-Stunden-Format, auf Deutsch.
@@ -59,10 +63,15 @@ Future<int?> uhrzeitWaehlen(BuildContext context, int minuten) async {
 }
 
 class _BearbeitenFenster extends StatefulWidget {
-  const _BearbeitenFenster({required this.eintrag, required this.neu});
+  const _BearbeitenFenster({
+    required this.eintrag,
+    required this.neu,
+    required this.zutaten,
+  });
 
   final PlanEintrag eintrag;
   final bool neu;
+  final List<Zutat> zutaten;
 
   @override
   State<_BearbeitenFenster> createState() => _BearbeitenFensterState();
@@ -72,38 +81,42 @@ class _BearbeitenFensterState extends State<_BearbeitenFenster> {
   late final _name = TextEditingController(text: widget.eintrag.name);
   late final _hinweis = TextEditingController(text: widget.eintrag.hinweis);
 
+  /// Geplante Gramm je Zutat (nur bei Shakes sichtbar).
+  late final _mengen = {
+    for (final z in widget.zutaten)
+      z.id: TextEditingController(
+        text: _e.mengen[z.id] == null ? '' : zahlText(_e.mengen[z.id]!),
+      ),
+  };
+
   PlanEintrag get _e => widget.eintrag;
 
   @override
   void dispose() {
     _name.dispose();
     _hinweis.dispose();
+    for (final c in _mengen.values) {
+      c.dispose();
+    }
     super.dispose();
   }
 
   void _speichern() {
     _e
       ..name = _name.text.trim()
-      ..hinweis = _hinweis.text.trim();
+      ..hinweis = _hinweis.text.trim()
+      ..mengen = _e.art != EintragArt.shake
+          ? {}
+          : {
+              for (final MapEntry(key: id, value: feld) in _mengen.entries)
+                id: ?zahlLesen(feld.text),
+            };
     Navigator.pop(context, Gespeichert(_e));
   }
 
   @override
   Widget build(BuildContext context) {
-    final rahmen = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(16),
-      borderSide: const BorderSide(color: Color(0xFFB8DCC9), width: 2),
-    );
-    InputDecoration feld(String text) => InputDecoration(
-      labelText: text,
-      filled: true,
-      fillColor: const Color(0xFFF2FAF5),
-      border: rahmen,
-      enabledBorder: rahmen,
-      focusedBorder: rahmen.copyWith(
-        borderSide: const BorderSide(color: gruen, width: 2),
-      ),
-    );
+    const feld = eingabeFeld;
 
     return Padding(
       // Platz für die Tastatur lassen.
@@ -212,19 +225,41 @@ class _BearbeitenFensterState extends State<_BearbeitenFenster> {
                     ),
                   ),
                 ),
+              if (_e.art == EintragArt.shake) ...[
+                const SizedBox(height: 18),
+                const Text(
+                  'Geplante Mengen',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+                ),
+                const SizedBox(height: 8),
+                if (widget.zutaten.isEmpty)
+                  const Text(
+                    'Noch keine Zutaten angelegt. Das geht bei „Ist-Mengen anpassen“ oder später in den Einstellungen.',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: gedaempft,
+                    ),
+                  ),
+                for (final zutat in widget.zutaten)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: TextField(
+                      controller: _mengen[zutat.id],
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      inputFormatters: [
+                        FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                      ],
+                      decoration: feld(zutat.name).copyWith(suffixText: 'g'),
+                    ),
+                  ),
+              ],
               const SizedBox(height: 20),
               FilledButton(
                 onPressed: _name.text.trim().isEmpty ? null : _speichern,
-                style: FilledButton.styleFrom(
-                  backgroundColor: koralle,
-                  foregroundColor: koralleText,
-                  minimumSize: const Size.fromHeight(52),
-                  textStyle: const TextStyle(
-                    fontFamily: 'Nunito',
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
+                style: hauptKnopf,
                 child: const Text('Speichern'),
               ),
               const SizedBox(height: 4),

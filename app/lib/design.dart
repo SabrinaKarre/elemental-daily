@@ -20,6 +20,35 @@ const baeckchen = Color(0xFFFF9B85);
 const infoBlau = Color(0xFFE5EEFC);
 const infoBlauText = Color(0xFF2D5B9E);
 
+const _feldRahmen = OutlineInputBorder(
+  borderRadius: BorderRadius.all(Radius.circular(16)),
+  borderSide: BorderSide(color: Color(0xFFB8DCC9), width: 2),
+);
+
+/// Aussehen der Eingabefelder in den Fenstern.
+InputDecoration eingabeFeld(String beschriftung) => InputDecoration(
+  labelText: beschriftung,
+  filled: true,
+  fillColor: const Color(0xFFF2FAF5),
+  border: _feldRahmen,
+  enabledBorder: _feldRahmen,
+  focusedBorder: _feldRahmen.copyWith(
+    borderSide: const BorderSide(color: gruen, width: 2),
+  ),
+);
+
+/// Der große Korallen-Knopf zum Speichern.
+final hauptKnopf = FilledButton.styleFrom(
+  backgroundColor: koralle,
+  foregroundColor: koralleText,
+  minimumSize: const Size.fromHeight(52),
+  textStyle: const TextStyle(
+    fontFamily: 'Nunito',
+    fontSize: 16,
+    fontWeight: FontWeight.w900,
+  ),
+);
+
 /// Symbol und zarte Farben je Art: Becher, Tropfen, Kapsel, Blatt.
 ({IconData symbol, Color hintergrund, Color farbe}) artAussehen(
   EintragArt art,

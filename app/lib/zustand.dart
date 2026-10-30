@@ -122,6 +122,37 @@ class AppZustand extends ChangeNotifier {
     return eintrag;
   }
 
+  List<Zutat> get zutaten => daten.einstellungen.zutaten;
+
+  void zutatenSpeichern(List<Zutat> zutaten) {
+    daten.einstellungen.zutaten = zutaten;
+    _speichern();
+  }
+
+  /// Trägt die tatsächlich abgemessene Menge einer Zutat für einen Shake
+  /// von heute ein. Die übrigen Zutaten behalten ihre geplante Menge.
+  void istMengeSetzen(String shakeId, String zutatId, double gramm) {
+    final tag = _heuteZumAendern();
+    final shake = tag.plan.firstWhere((e) => e.id == shakeId);
+    tag.istMengen.putIfAbsent(shakeId, () => Map.of(shake.mengen))[zutatId] =
+        gramm;
+    _speichern();
+  }
+
+  /// Zurück zu den geplanten Mengen.
+  void istMengenZuruecksetzen(String shakeId) {
+    _heuteZumAendern().istMengen.remove(shakeId);
+    _speichern();
+  }
+
+  /// Kalorien aller Shakes von heute, mit Ist-Mengen, wo es welche gibt.
+  double get kalorienHeute {
+    final tag = heute;
+    return tag.plan
+        .where((e) => e.art == EintragArt.shake)
+        .fold(0.0, (summe, s) => summe + kalorien(tag.mengenFuer(s), zutaten));
+  }
+
   /// Ob der heutige Plan anders ist als die Vorlage.
   bool get heuteWeichtVonVorlageAb =>
       jsonEncode(sortierterPlan(heute)) != jsonEncode(_sortiert(daten.vorlage));
