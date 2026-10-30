@@ -54,7 +54,7 @@ Eine Android-App für Menschen, die die Elementardiät machen, auch zusammen mit
 - Daten liegen nur auf dem Handy.
 - Automatische Android-Sicherung über das Google-Konto, damit beim Handywechsel nichts verloren geht.
 - Export als Datei bleibt als Extra.
-- Import der alten Sicherung aus dem Prototyp (`daten/elemental-daily-backup-2026-10-18.json`), damit Sabrinas bisherige Einträge erhalten bleiben.
+- Kein Import der alten Sicherung aus dem Prototyp (entschieden am 30.10.2026, wird nicht gebraucht).
 
 ## Design
 

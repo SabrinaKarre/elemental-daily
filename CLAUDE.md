@@ -24,7 +24,7 @@ Wir bauen die Android-App **Elemental Daily** neu: einen freundlichen Tagesbegle
 - `BAUPLAN.md` – der vollständige Plan (Funktionen, Design, Meilensteine, Sprüche).
 - `referenz/design-entwuerfe/` – Quelltext der gewählten Design-Entwürfe (Minz-Koralle): Heute, Kalender, Entwicklung, Einstellungen und Baktis Stimmungen als SVG. Das sind Entwürfe in einem Design-Format, nicht direkt im Browser lauffähig. Nutze sie als Vorlage für Farben, Abstände, Texte und für Baktis SVG-Zeichnungen.
 - `referenz/alter-prototyp/` – der alte Web-Prototyp (Version 23). Nur zum Nachschauen, wie bisher gerechnet wurde. Bekannte Schwächen: fester Tagesplan im Code, Daten nur im Browser, heimliches Überschreiben von Werten, 2-Shake-Modus ließ einfach Shake 3 weg.
-- `daten/elemental-daily-backup-2026-10-18.json` – Sabrinas echte Sicherung aus dem Prototyp (enthält Gesundheitsangaben, vertraulich behandeln). Die neue App soll diese Datei importieren können.
+- `daten/elemental-daily-backup-2026-10-18.json` – Sabrinas echte Sicherung aus dem Prototyp (enthält Gesundheitsangaben, vertraulich behandeln). Wird nicht importiert (entschieden am 30.10.2026), nicht verwenden.
 
 ## Vorgeschlagene Reihenfolge
 
@@ -34,5 +34,5 @@ Wir bauen die Android-App **Elemental Daily** neu: einen freundlichen Tagesbegle
 4. Einstellungen und Einrichtungsassistent.
 5. Kalender mit Funken und Meilensteinen.
 6. Entwicklung (Kurven, PDF).
-7. Import der alten Sicherung, Ende der Diät, Feinschliff.
+7. Ende der Diät, Feinschliff.
 8. Vorbereitung für den Play Store.
