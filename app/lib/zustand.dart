@@ -122,6 +122,13 @@ class AppZustand extends ChangeNotifier {
     return eintrag;
   }
 
+  /// „Wie geht es dir?“ für heute ändern, z. B.
+  /// `befindenAendern((b) => b.energie = 2)`.
+  void befindenAendern(void Function(Befinden) aenderung) {
+    aenderung(_heuteZumAendern().befinden);
+    _speichern();
+  }
+
   List<Zutat> get zutaten => daten.einstellungen.zutaten;
 
   void zutatenSpeichern(List<Zutat> zutaten) {

@@ -12,6 +12,7 @@ import 'bakti.dart';
 import '../zahlen.dart';
 import '../zutaten_bearbeiten.dart';
 import 'bakti_spruch.dart';
+import 'befinden_karte.dart';
 import 'eintrag_bearbeiten.dart';
 
 class HeuteSeite extends StatefulWidget {
@@ -234,6 +235,8 @@ class _HeuteSeiteState extends State<HeuteSeite> {
                     ),
                   ),
                 ],
+                const SizedBox(height: 14),
+                BefindenKarte(zustand: zustand),
               ],
             ),
           ),
