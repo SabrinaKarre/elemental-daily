@@ -2,6 +2,8 @@
 // Die Ansichten hören auf diesen Zustand und zeichnen sich bei
 // Änderungen neu.
 
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 
 import 'daten/modell.dart';
@@ -43,19 +45,97 @@ class AppZustand extends ChangeNotifier {
 
   TagEintrag get heute => tag(heuteDatum);
 
-  /// Plan eines Tages, nach Uhrzeit sortiert.
-  List<PlanEintrag> sortierterPlan(TagEintrag tag) =>
-      [...tag.plan]..sort((a, b) => a.minuten.compareTo(b.minuten));
+  /// Plan eines Tages, nach Uhrzeit sortiert. Einträge mit gleicher
+  /// Uhrzeit behalten ihre Reihenfolge.
+  List<PlanEintrag> sortierterPlan(TagEintrag tag) => _sortiert(tag.plan);
+
+  static List<PlanEintrag> _sortiert(List<PlanEintrag> plan) {
+    final mitStelle = plan.indexed.toList()
+      ..sort((a, b) {
+        final zeit = a.$2.minuten.compareTo(b.$2.minuten);
+        return zeit != 0 ? zeit : a.$1.compareTo(b.$1);
+      });
+    return [for (final (_, e) in mitStelle) e];
+  }
+
+  /// Heute, und ab jetzt gespeichert, weil gleich etwas geändert wird.
+  TagEintrag _heuteZumAendern() =>
+      daten.tage.putIfAbsent(heuteDatum, () => heute);
 
   /// Hakt einen Eintrag von heute ab oder nimmt das Häkchen zurück.
-  /// Sind alle Einträge erledigt, gilt der Tag als abgeschlossen.
   void abhaken(String eintragId, {required bool erledigt}) {
-    final tag = daten.tage.putIfAbsent(heuteDatum, () => heute);
+    final tag = _heuteZumAendern();
     if (erledigt) {
       tag.erledigt.add(eintragId);
     } else {
       tag.erledigt.remove(eintragId);
     }
+    _fertigUndSpeichern(tag);
+  }
+
+  /// Fügt einen neuen Eintrag in den heutigen Plan ein oder ersetzt einen
+  /// vorhandenen mit gleicher Kennung. Hat sich die Uhrzeit geändert,
+  /// rutschen alle nachfolgenden Einträge um denselben Abstand mit.
+  void eintragSpeichern(PlanEintrag eintrag) {
+    final tag = _heuteZumAendern();
+    final stelle = tag.plan.indexWhere((e) => e.id == eintrag.id);
+    if (stelle < 0) {
+      tag.plan.add(eintrag);
+    } else {
+      final neueZeit = eintrag.minuten;
+      eintrag.minuten = tag.plan[stelle].minuten;
+      tag.plan[stelle] = eintrag;
+      _verschieben(tag, eintrag, neueZeit);
+    }
+    _fertigUndSpeichern(tag);
+  }
+
+  /// Ändert die Uhrzeit eines Eintrags von heute. Alle nachfolgenden
+  /// Einträge verschieben sich um denselben Abstand.
+  void uhrzeitAendern(String eintragId, int neueMinuten) {
+    final tag = _heuteZumAendern();
+    _verschieben(
+      tag,
+      tag.plan.firstWhere((e) => e.id == eintragId),
+      neueMinuten,
+    );
+    _fertigUndSpeichern(tag);
+  }
+
+  void _verschieben(TagEintrag tag, PlanEintrag eintrag, int neueMinuten) {
+    final abstand = neueMinuten - eintrag.minuten;
+    if (abstand == 0) return;
+    final sortiert = _sortiert(tag.plan);
+    for (final e in sortiert.skip(sortiert.indexOf(eintrag) + 1)) {
+      e.minuten = (e.minuten + abstand).clamp(0, 24 * 60 - 1);
+    }
+    eintrag.minuten = neueMinuten;
+  }
+
+  /// Löscht einen Eintrag aus dem heutigen Plan. Gibt ihn zurück, damit
+  /// er mit [eintragSpeichern] wiederhergestellt werden kann.
+  PlanEintrag eintragLoeschen(String eintragId) {
+    final tag = _heuteZumAendern();
+    final eintrag = tag.plan.firstWhere((e) => e.id == eintragId);
+    tag.plan.remove(eintrag);
+    _fertigUndSpeichern(tag);
+    return eintrag;
+  }
+
+  /// Ob der heutige Plan anders ist als die Vorlage.
+  bool get heuteWeichtVonVorlageAb =>
+      jsonEncode(sortierterPlan(heute)) != jsonEncode(_sortiert(daten.vorlage));
+
+  /// Übernimmt den heutigen Plan als Vorlage für alle kommenden Tage.
+  void alsVorlageSpeichern() {
+    daten.vorlage = sortierterPlan(heute).map((e) => e.kopie()).toList();
+    _speichern();
+  }
+
+  /// Sind alle Einträge erledigt, gilt der Tag als abgeschlossen.
+  /// Häkchen gelöschter Einträge bleiben stehen, damit „Rückgängig“ sie
+  /// zurückbringt. Gezählt wird ohnehin nur, was im Plan steht.
+  void _fertigUndSpeichern(TagEintrag tag) {
     tag.abgeschlossen =
         tag.plan.isNotEmpty &&
         tag.plan.every((e) => tag.erledigt.contains(e.id));
