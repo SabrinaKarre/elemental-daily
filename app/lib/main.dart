@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
-import 'daten/modell.dart';
 import 'daten/speicher.dart';
+import 'design.dart';
+import 'heute/heute_seite.dart';
+import 'zustand.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -9,19 +11,13 @@ Future<void> main() async {
   final daten = await speicher.laden();
   // Beim allerersten Start entsteht so die Speicherdatei.
   await speicher.speichern(daten);
-  runApp(ElementalDailyApp(daten: daten));
+  runApp(ElementalDailyApp(zustand: AppZustand(daten, speicher: speicher)));
 }
 
-// Farben aus dem Design Minz-Koralle (siehe BAUPLAN.md, Abschnitt Design).
-const mint = Color(0xFFE6F6EC);
-const koralle = Color(0xFFFF8A6B);
-const dunkelgruen = Color(0xFF17392E);
-const gedaempft = Color(0xFF4C7466);
-
 class ElementalDailyApp extends StatelessWidget {
-  const ElementalDailyApp({super.key, required this.daten});
+  const ElementalDailyApp({super.key, required this.zustand});
 
-  final AppDaten daten;
+  final AppZustand zustand;
 
   @override
   Widget build(BuildContext context) {
@@ -31,53 +27,12 @@ class ElementalDailyApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: koralle),
         scaffoldBackgroundColor: mint,
-      ),
-      home: StartPlatzhalter(daten: daten),
-    );
-  }
-}
-
-/// Vorläufiger Startbildschirm, bis die Heute-Ansicht gebaut ist.
-/// Zeigt, dass Speichern und Laden funktionieren.
-class StartPlatzhalter extends StatelessWidget {
-  const StartPlatzhalter({super.key, required this.daten});
-
-  final AppDaten daten;
-
-  @override
-  Widget build(BuildContext context) {
-    final erster = daten.angelegtAm;
-    final ersterStart =
-        '${erster.day}.${erster.month}.${erster.year}, '
-        '${erster.hour}:${erster.minute.toString().padLeft(2, '0')} Uhr';
-    return Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text(
-              'Elemental Daily',
-              style: TextStyle(
-                fontSize: 32,
-                fontWeight: FontWeight.w800,
-                color: dunkelgruen,
-              ),
-            ),
-            const SizedBox(height: 12),
-            const Text(
-              'Hier entsteht deine App 🌱',
-              style: TextStyle(fontSize: 18, color: gedaempft),
-            ),
-            const SizedBox(height: 32),
-            Text(
-              'Erster Start: $ersterStart\n'
-              'Vorlage: ${daten.vorlage.length} Einträge gespeichert',
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 14, color: gedaempft),
-            ),
-          ],
+        textTheme: ThemeData.light().textTheme.apply(
+          bodyColor: dunkelgruen,
+          displayColor: dunkelgruen,
         ),
       ),
+      home: HeuteSeite(zustand: zustand),
     );
   }
 }
