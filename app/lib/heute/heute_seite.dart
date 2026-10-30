@@ -120,8 +120,15 @@ class _HeuteSeiteState extends State<HeuteSeite> {
   }
 
   Future<void> _zutatenAnlegen() async {
-    final zutaten = await zutatenBearbeiten(context, widget.zustand.zutaten);
-    if (zutaten != null) widget.zustand.zutatenSpeichern(zutaten);
+    final z = widget.zustand;
+    final rezept = await zutatenBearbeiten(
+      context,
+      zutaten: z.zutaten,
+      gramm: z.rezeptProShake,
+      tagesziel: z.daten.einstellungen.tagesziel,
+      shakesProTag: z.daten.einstellungen.shakesProTag,
+    );
+    if (rezept != null) z.rezeptSpeichern(rezept.zutaten, rezept.gramm);
   }
 
   void _alsVorlageSpeichern() {

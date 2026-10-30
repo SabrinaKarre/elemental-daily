@@ -1,62 +1,113 @@
-// Fenster für die Zutaten: Produktname und kcal pro 100 g vom Etikett.
-// Wird später auch in den Einstellungen benutzt.
+// Fenster für die Zutaten: Produktname und kcal pro 100 g vom Etikett,
+// dazu die Gramm pro Shake (das Rezept). Wird in der Heute-Ansicht, in den
+// Einstellungen und im Einrichtungsassistenten benutzt.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'daten/modell.dart';
+import 'daten/planung.dart';
 import 'design.dart';
 import 'zahlen.dart';
 
-/// Öffnet das Fenster. Gibt die neue Zutatenliste zurück, bei Abbruch null.
-Future<List<Zutat>?> zutatenBearbeiten(
-  BuildContext context,
-  List<Zutat> zutaten,
-) => showModalBottomSheet<List<Zutat>>(
+typedef Rezept = ({List<Zutat> zutaten, Map<String, double> gramm});
+
+/// Öffnet das Fenster. Gibt Zutaten und Rezept zurück, bei Abbruch null.
+Future<Rezept?> zutatenBearbeiten(
+  BuildContext context, {
+  required List<Zutat> zutaten,
+  required Map<String, double> gramm,
+  required int tagesziel,
+  required int shakesProTag,
+}) => showModalBottomSheet<Rezept>(
   context: context,
   isScrollControlled: true,
   backgroundColor: Colors.white,
   shape: const RoundedRectangleBorder(
     borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
   ),
-  builder: (_) => _ZutatenFenster(zutaten: zutaten),
+  builder: (_) => Padding(
+    padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+    child: SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(22, 22, 22, 16),
+        child: Builder(
+          builder: (context) => ZutatenEingabe(
+            zutaten: zutaten,
+            gramm: gramm,
+            tagesziel: tagesziel,
+            shakesProTag: shakesProTag,
+            knopfText: 'Speichern',
+            onFertig: (rezept) => Navigator.pop(context, rezept),
+            onAbbrechen: () => Navigator.pop(context),
+          ),
+        ),
+      ),
+    ),
+  ),
 );
 
-/// Eine Zeile im Fenster, solange noch getippt wird.
+/// Eine Zeile, solange noch getippt wird.
 class _Zeile {
-  _Zeile(Zutat? zutat)
+  _Zeile(Zutat? zutat, double? gramm)
     : id = zutat?.id,
       name = TextEditingController(text: zutat?.name ?? ''),
       kcal = TextEditingController(
         text: zutat == null ? '' : zahlText(zutat.kcalPro100g),
-      );
+      ),
+      gramm = TextEditingController(text: gramm == null ? '' : zahlText(gramm));
 
   final String? id;
   final TextEditingController name;
   final TextEditingController kcal;
+  final TextEditingController gramm;
 
+  bool get leer =>
+      name.text.trim().isEmpty &&
+      kcal.text.trim().isEmpty &&
+      gramm.text.trim().isEmpty;
   bool get vollstaendig =>
       name.text.trim().isNotEmpty && zahlLesen(kcal.text) != null;
 
   void dispose() {
     name.dispose();
     kcal.dispose();
+    gramm.dispose();
   }
 }
 
-class _ZutatenFenster extends StatefulWidget {
-  const _ZutatenFenster({required this.zutaten});
+/// Die Eingabe der Zutaten als eigenes Stück, damit der
+/// Einrichtungsassistent sie auch ohne Fenster zeigen kann.
+class ZutatenEingabe extends StatefulWidget {
+  const ZutatenEingabe({
+    super.key,
+    required this.zutaten,
+    required this.gramm,
+    required this.tagesziel,
+    required this.shakesProTag,
+    required this.knopfText,
+    required this.onFertig,
+    this.onAbbrechen,
+    this.ueberschrift = true,
+  });
 
   final List<Zutat> zutaten;
+  final Map<String, double> gramm;
+  final int tagesziel;
+  final int shakesProTag;
+  final String knopfText;
+  final void Function(Rezept) onFertig;
+  final VoidCallback? onAbbrechen;
+  final bool ueberschrift;
 
   @override
-  State<_ZutatenFenster> createState() => _ZutatenFensterState();
+  State<ZutatenEingabe> createState() => _ZutatenEingabeState();
 }
 
-class _ZutatenFensterState extends State<_ZutatenFenster> {
+class _ZutatenEingabeState extends State<ZutatenEingabe> {
   late final List<_Zeile> _zeilen = widget.zutaten.isEmpty
-      ? [_Zeile(null)]
-      : widget.zutaten.map(_Zeile.new).toList();
+      ? [_Zeile(null, null)]
+      : [for (final z in widget.zutaten) _Zeile(z, widget.gramm[z.id])];
 
   @override
   void dispose() {
@@ -66,119 +117,164 @@ class _ZutatenFensterState extends State<_ZutatenFenster> {
     super.dispose();
   }
 
-  /// Leere Zeilen werden beim Speichern einfach weggelassen.
-  bool get _speicherbar => _zeilen.every(
-    (z) =>
-        z.vollstaendig ||
-        (z.name.text.trim().isEmpty && z.kcal.text.trim().isEmpty),
-  );
+  /// Leere Zeilen werden einfach weggelassen.
+  bool get _fertigbar =>
+      _zeilen.every((z) => z.vollstaendig || z.leer) &&
+      _zeilen.any((z) => z.vollstaendig);
 
-  void _speichern() {
-    Navigator.pop(context, [
-      for (final z in _zeilen.where((z) => z.vollstaendig))
-        Zutat(
-          id: z.id,
-          name: z.name.text.trim(),
-          kcalPro100g: zahlLesen(z.kcal.text)!,
-        ),
-    ]);
+  Rezept _rezept() {
+    final zutaten = <Zutat>[];
+    final gramm = <String, double>{};
+    for (final z in _zeilen.where((z) => z.vollstaendig)) {
+      final zutat = Zutat(
+        id: z.id,
+        name: z.name.text.trim(),
+        kcalPro100g: zahlLesen(z.kcal.text)!,
+      );
+      zutaten.add(zutat);
+      gramm[zutat.id] = zahlLesen(z.gramm.text) ?? 0;
+    }
+    return (zutaten: zutaten, gramm: gramm);
   }
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-      ),
-      child: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(22, 22, 22, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text(
-                'Deine Zutaten',
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
-              ),
-              const SizedBox(height: 4),
-              const Text(
-                'Name und Kalorien pro 100 g, so wie es auf dem Etikett steht.',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: gedaempft,
-                ),
-              ),
-              const SizedBox(height: 16),
-              for (final (i, z) in _zeilen.indexed)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        flex: 3,
-                        child: TextField(
-                          controller: z.name,
-                          autofocus: widget.zutaten.isEmpty && i == 0,
-                          textCapitalization: TextCapitalization.sentences,
-                          decoration: eingabeFeld('Produkt'),
-                          onChanged: (_) => setState(() {}),
-                        ),
+    final rezept = _rezept();
+    final proShake = kalorien(rezept.gramm, rezept.zutaten);
+    final zielProShake = widget.tagesziel / widget.shakesProTag;
+    final angepasst = rezeptAnpassen(
+      rezept.gramm,
+      rezept.zutaten,
+      zielProShake,
+    );
+    const klein = TextStyle(
+      fontSize: 13,
+      fontWeight: FontWeight.w600,
+      color: gedaempft,
+    );
+    final zahl = [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))];
+    const zahlTastatur = TextInputType.numberWithOptions(decimal: true);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (widget.ueberschrift) ...[
+          const Text(
+            'Deine Zutaten',
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+          ),
+          const SizedBox(height: 4),
+        ],
+        const Text(
+          'Name und Kalorien pro 100 g, so wie es auf dem Etikett steht. '
+          'Dazu die Gramm pro Shake.',
+          style: klein,
+        ),
+        const SizedBox(height: 16),
+        for (final (i, z) in _zeilen.indexed)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: z.name,
+                        autofocus: widget.zutaten.isEmpty && i == 0,
+                        textCapitalization: TextCapitalization.sentences,
+                        decoration: eingabeFeld('Produkt'),
+                        onChanged: (_) => setState(() {}),
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        flex: 2,
-                        child: TextField(
-                          controller: z.kcal,
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
-                          ),
-                          inputFormatters: [
-                            FilteringTextInputFormatter.allow(
-                              RegExp(r'[0-9.,]'),
-                            ),
-                          ],
-                          decoration: eingabeFeld('kcal/100 g'),
-                          onChanged: (_) => setState(() {}),
-                        ),
+                    ),
+                    IconButton(
+                      tooltip: 'Zutat entfernen',
+                      onPressed: () =>
+                          setState(() => _zeilen.removeAt(i).dispose()),
+                      icon: const Icon(Icons.close_rounded, color: gedaempft),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: z.kcal,
+                        keyboardType: zahlTastatur,
+                        inputFormatters: zahl,
+                        decoration: eingabeFeld('kcal pro 100 g'),
+                        onChanged: (_) => setState(() {}),
                       ),
-                      IconButton(
-                        tooltip: 'Zutat entfernen',
-                        onPressed: () =>
-                            setState(() => _zeilen.removeAt(i).dispose()),
-                        icon: const Icon(Icons.close_rounded, color: gedaempft),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TextField(
+                        controller: z.gramm,
+                        keyboardType: zahlTastatur,
+                        inputFormatters: zahl,
+                        decoration: eingabeFeld('g pro Shake'),
+                        onChanged: (_) => setState(() {}),
                       ),
-                    ],
-                  ),
+                    ),
+                    // Gleiche Breite wie der Entfernen-Knopf oben.
+                    const SizedBox(width: 48),
+                  ],
                 ),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: () => setState(() => _zeilen.add(_Zeile(null))),
-                  icon: const Icon(Icons.add_rounded),
-                  label: const Text('Zutat hinzufügen'),
-                  style: TextButton.styleFrom(foregroundColor: gruen),
-                ),
-              ),
-              const SizedBox(height: 12),
-              FilledButton(
-                onPressed: _speicherbar ? _speichern : null,
-                style: hauptKnopf,
-                child: const Text('Speichern'),
-              ),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  style: TextButton.styleFrom(foregroundColor: gedaempft),
-                  child: const Text('Abbrechen'),
-                ),
-              ),
-            ],
+              ],
+            ),
+          ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: () => setState(() => _zeilen.add(_Zeile(null, null))),
+            icon: const Icon(Icons.add_rounded),
+            label: const Text('Zutat hinzufügen'),
+            style: TextButton.styleFrom(foregroundColor: gruen),
           ),
         ),
-      ),
+        if (proShake > 0) ...[
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: infoBlau,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Text(
+              (proShake - zielProShake).abs() < 5
+                  ? 'Passt: ${kcalText(proShake)} pro Shake, '
+                        '${kcalText(proShake * widget.shakesProTag)} am Tag.'
+                  : 'Das sind ${kcalText(proShake)} pro Shake. Für dein Tagesziel '
+                        '(${kcalText(widget.tagesziel.toDouble())} mit ${widget.shakesProTag} Shakes) '
+                        'passt die App alle Mengen im gleichen Verhältnis an, '
+                        'z. B. ${rezept.zutaten.first.name} auf '
+                        '${zahlText(angepasst[rezept.zutaten.first.id] ?? 0)} g.',
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: infoBlauText,
+              ),
+            ),
+          ),
+        ],
+        const SizedBox(height: 16),
+        FilledButton(
+          onPressed: _fertigbar ? () => widget.onFertig(_rezept()) : null,
+          style: hauptKnopf,
+          child: Text(widget.knopfText),
+        ),
+        if (widget.onAbbrechen case final abbrechen?)
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: abbrechen,
+              style: TextButton.styleFrom(foregroundColor: gedaempft),
+              child: const Text('Abbrechen'),
+            ),
+          ),
+      ],
     );
   }
 }

@@ -135,7 +135,7 @@ void main() {
         'Kollagen',
       );
       await tester.enterText(
-        find.widgetWithText(TextField, 'kcal/100 g'),
+        find.widgetWithText(TextField, 'kcal pro 100 g'),
         '360',
       );
       await tester.pump();

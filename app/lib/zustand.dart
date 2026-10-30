@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
 import 'daten/modell.dart';
+import 'daten/planung.dart';
 import 'daten/speicher.dart';
 
 class AppZustand extends ChangeNotifier {
@@ -14,8 +15,8 @@ class AppZustand extends ChangeNotifier {
   /// geschrieben. [uhr] lässt sich in Tests auf eine feste Zeit stellen.
   AppZustand(this.daten, {this.speicher, DateTime Function()? uhr})
     : _uhr = uhr ?? DateTime.now {
-    // Bis der Einrichtungsassistent gebaut ist: Ohne Durchgang beginnt
-    // heute Tag 1.
+    // Vorläufig heute Tag 1. Der Einrichtungsassistent legt den
+    // richtigen Starttag fest.
     if (daten.durchgaenge.isEmpty) {
       daten.durchgaenge.add(Durchgang(start: heuteDatum));
       _speichern();
@@ -131,8 +132,105 @@ class AppZustand extends ChangeNotifier {
 
   List<Zutat> get zutaten => daten.einstellungen.zutaten;
 
-  void zutatenSpeichern(List<Zutat> zutaten) {
+  /// Das Rezept pro Shake laut Vorlage (vom ersten Shake).
+  Map<String, double> get rezeptProShake =>
+      _sortiert(daten.vorlage)
+          .where((e) => e.art == EintragArt.shake)
+          .firstOrNull
+          ?.mengen ??
+      {};
+
+  /// Speichert Zutaten und das Rezept pro Shake. Alle Shakes der Vorlage
+  /// bekommen das Rezept, im gleichen Verhältnis ans Tagesziel angepasst.
+  void rezeptSpeichern(List<Zutat> zutaten, Map<String, double> rezept) {
     daten.einstellungen.zutaten = zutaten;
+    mengenAnsZielAnpassen(
+      daten.vorlage,
+      zutaten,
+      daten.einstellungen.tagesziel,
+      rezept: rezept,
+    );
+    _heuteNachziehen();
+    _speichern();
+  }
+
+  /// Ändert Einstellungen. Bei neuem Tagesziel oder neuer Shake-Anzahl
+  /// werden die Shakes in der Vorlage neu verteilt und die Mengen angepasst.
+  void einstellungenAendern({
+    int? tagesziel,
+    int? shakesProTag,
+    int? testtag,
+    bool? hungerAbfragen,
+    bool? schlafAbfragen,
+  }) {
+    final e = daten.einstellungen;
+    final planAendern =
+        (tagesziel != null && tagesziel != e.tagesziel) ||
+        (shakesProTag != null && shakesProTag != e.shakesProTag);
+    e
+      ..tagesziel = tagesziel ?? e.tagesziel
+      ..shakesProTag = shakesProTag ?? e.shakesProTag
+      ..testtag = testtag ?? e.testtag
+      ..hungerAbfragen = hungerAbfragen ?? e.hungerAbfragen
+      ..schlafAbfragen = schlafAbfragen ?? e.schlafAbfragen;
+    if (planAendern) {
+      daten.vorlage = shakesVerteilen(daten.vorlage, e.shakesProTag);
+      mengenAnsZielAnpassen(daten.vorlage, e.zutaten, e.tagesziel);
+      _heuteNachziehen();
+    }
+    _speichern();
+  }
+
+  /// Ob heute schon etwas abgehakt oder abgemessen wurde. Dann bleibt der
+  /// heutige Plan bei Vorlagen-Änderungen, wie er ist.
+  bool get heuteBegonnen {
+    final tag = daten.tage[heuteDatum];
+    return tag != null && (tag.erledigt.isNotEmpty || tag.istMengen.isNotEmpty);
+  }
+
+  /// Übernimmt eine geänderte Vorlage auch für heute, solange heute noch
+  /// nichts erledigt ist.
+  void _heuteNachziehen() {
+    final tag = daten.tage[heuteDatum];
+    if (tag == null || heuteBegonnen) return;
+    tag.plan = daten.vorlage.map((e) => e.kopie()).toList();
+  }
+
+  /// Beginnt einen neuen Durchgang mit heute als Tag 1. Die bisherigen
+  /// Tage bleiben erhalten.
+  void neuenDurchgangStarten() {
+    daten.durchgaenge.add(Durchgang(start: heuteDatum));
+    // Heute gehört ab jetzt zum neuen Durchgang.
+    daten.tage[heuteDatum]?.durchgangId = durchgang.id;
+    _speichern();
+  }
+
+  /// Schließt den Einrichtungsassistenten ab.
+  void einrichtungAbschliessen({
+    required int heuteIstTag,
+    required int tagesziel,
+    required int shakesProTag,
+    required int testtag,
+    required List<Zutat> zutaten,
+    required Map<String, double> rezept,
+  }) {
+    final start = datumText(jetzt.subtract(Duration(days: heuteIstTag - 1)));
+    final neu = Durchgang(start: start);
+    // Der vorläufige Durchgang wird ersetzt, schon angelegte Tage
+    // wandern mit.
+    daten.durchgaenge = [neu];
+    for (final tag in daten.tage.values) {
+      tag.durchgangId = neu.id;
+    }
+    daten.einstellungen
+      ..tagesziel = tagesziel
+      ..shakesProTag = shakesProTag
+      ..testtag = testtag
+      ..zutaten = zutaten;
+    daten.vorlage = shakesVerteilen(daten.vorlage, shakesProTag);
+    mengenAnsZielAnpassen(daten.vorlage, zutaten, tagesziel, rezept: rezept);
+    _heuteNachziehen();
+    daten.einrichtungFertig = true;
     _speichern();
   }
 
