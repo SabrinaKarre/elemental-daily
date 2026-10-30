@@ -67,6 +67,24 @@ void main() {
     expect(find.text('ALS NÄCHSTES · 07:30'), findsOneWidget);
   });
 
+  testWidgets('Abends kein Trost-Spruch, solange der Tag noch läuft', (
+    tester,
+  ) async {
+    // 21:45, der letzte Eintrag ist um 22:00. Er wird zuerst abgehakt.
+    final zustand = zustandUm(DateTime(2026, 11, 2, 21, 45));
+    await tester.pumpWidget(ElementalDailyApp(zustand: zustand));
+    final letzter = zustand.sortierterPlan(zustand.heute).last;
+    zustand.abhaken(letzter.id, erledigt: true);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('völlig okay'), findsNothing);
+
+    // Um 23:30 ist der Tag vorbei, dann darf Bakti trösten.
+    final spaet = zustandUm(DateTime(2026, 11, 2, 23, 30));
+    await tester.pumpWidget(ElementalDailyApp(zustand: spaet));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('völlig okay'), findsOneWidget);
+  });
+
   group('Bakti sagt', () {
     String text(int erledigt, {bool vorbei = false}) =>
         baktiSpruch(erledigt: erledigt, gesamt: 8, allesVorbei: vorbei).text;

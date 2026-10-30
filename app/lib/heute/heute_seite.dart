@@ -63,8 +63,10 @@ class _HeuteSeiteState extends State<HeuteSeite> {
         final spruch = baktiSpruch(
           erledigt: erledigte.length,
           gesamt: plan.length,
+          // Erst wenn auch der letzte Eintrag des Tages über eine Stunde
+          // her ist, nicht schon, wenn nur der letzte offene vorbei ist.
           allesVorbei:
-              offene.isNotEmpty && offene.last.minuten + 60 < minutenJetzt,
+              offene.isNotEmpty && plan.last.minuten + 60 < minutenJetzt,
         );
 
         return Scaffold(
