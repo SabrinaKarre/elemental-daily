@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Minz-Koralle – Entwicklung</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1F7A5C}a:hover{color:#145440}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #E6F6EC; font-family: 'Nunito', system-ui, sans-serif; color: #17392E; display: flex; flex-direction: column; overflow: hidden">
+<div style="padding: 28px 22px 0; display: flex; flex-direction: column; gap: 14px; flex-grow: 1">
+<h1 style="margin: 0; font-size: 32px; font-weight: 900; letter-spacing: -0.3px">Entwicklung</h1>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: #FFFFFF; border-radius: 22px; padding: 4px">
+<button type="button" style="height: 40px; border: none; border-radius: 18px; background: #1F7A5C; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 900">Woche</button>
+<button type="button" style="height: 40px; border: none; border-radius: 18px; background: transparent; color: #17392E; font-family: inherit; font-size: 15px; font-weight: 800">Monat</button>
+<button type="button" style="height: 40px; border: none; border-radius: 18px; background: transparent; color: #17392E; font-family: inherit; font-size: 15px; font-weight: 800">Alles</button>
+</div>
+<div style="background: #FFFFFF; border-radius: 28px; padding: 16px 16px 12px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<span style="font-size: 19px; font-weight: 900">Energie</span>
+<span style="font-size: 13px; font-weight: 800; color: #1F7A5C">↑ besser als letzte Woche</span>
+</div>
+<svg width="326" height="120" viewBox="0 0 326 120" role="img" aria-label="Energie der letzten 7 Tage, von niedrig zu gut ansteigend">
+<line x1="0" y1="20" x2="326" y2="20" stroke="#EEF5F1" stroke-width="2"/><line x1="0" y1="60" x2="326" y2="60" stroke="#EEF5F1" stroke-width="2"/><line x1="0" y1="100" x2="326" y2="100" stroke="#EEF5F1" stroke-width="2"/>
+<polyline points="16,100 65,60 114,100 163,60 212,60 261,20 310,20" fill="none" stroke="#3FAE7E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="#FFFFFF" stroke="#1F7A5C" stroke-width="3"><circle cx="16" cy="100" r="6"/><circle cx="65" cy="60" r="6"/><circle cx="114" cy="100" r="6"/><circle cx="163" cy="60" r="6"/><circle cx="212" cy="60" r="6"/><circle cx="261" cy="20" r="6"/><circle cx="310" cy="20" r="6"/></g>
+</svg>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; font-size: 12px; font-weight: 800; color: #4C7466"><span>Sa</span><span>So</span><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<div style="background: #FFFFFF; border-radius: 22px; padding: 12px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; font-weight: 800; color: #4C7466">Bauch</span>
+<span style="font-size: 17px; font-weight: 900">Ruhig</span>
+<svg width="86" height="28" viewBox="0 0 86 28" aria-hidden="true"><polyline points="4,8 17,20 30,8 43,8 56,20 69,24 82,24" fill="none" stroke="#9A7BD6" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</div>
+<div style="background: #FFFFFF; border-radius: 22px; padding: 12px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; font-weight: 800; color: #4C7466">Hunger</span>
+<span style="font-size: 17px; font-weight: 900">Wenig</span>
+<svg width="86" height="28" viewBox="0 0 86 28" aria-hidden="true"><polyline points="4,6 17,6 30,14 43,14 56,20 69,20 82,22" fill="none" stroke="#E5B400" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</div>
+<div style="background: #FFFFFF; border-radius: 22px; padding: 12px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; font-weight: 800; color: #4C7466">Schlaf</span>
+<span style="font-size: 17px; font-weight: 900">Gut</span>
+<svg width="86" height="28" viewBox="0 0 86 28" aria-hidden="true"><polyline points="4,20 17,14 30,20 43,8 56,8 69,14 82,6" fill="none" stroke="#5B8DEF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</div>
+</div>
+<div style="display: flex; gap: 10px; align-items: center; background: #FFFFFF; border-radius: 24px; padding: 12px 14px">
+<svg width="50" height="44" viewBox="0 0 84 74" role="img" aria-label="Bakti">
+<g stroke="#7FD4A8" stroke-width="4" stroke-linecap="round" fill="none">
+<path d="M14 26 Q6 20 8 12"/><path d="M70 26 Q78 20 76 12"/><path d="M10 46 Q2 48 2 56"/><path d="M74 46 Q82 48 82 56"/><path d="M30 10 Q28 2 34 0"/><path d="M54 10 Q56 2 50 0"/>
+</g>
+<ellipse cx="42" cy="40" rx="32" ry="28" fill="#7FD4A8"/>
+<circle cx="32" cy="36" r="4.5" fill="#17392E"/><circle cx="52" cy="36" r="4.5" fill="#17392E"/>
+<circle cx="33.5" cy="34.5" r="1.5" fill="#FFFFFF"/><circle cx="53.5" cy="34.5" r="1.5" fill="#FFFFFF"/>
+<ellipse cx="24" cy="46" rx="5" ry="3" fill="#FF9B85"/><ellipse cx="60" cy="46" rx="5" ry="3" fill="#FF9B85"/>
+<path d="M36 47 Q42 53 48 47" stroke="#17392E" stroke-width="3" stroke-linecap="round" fill="none"/>
+</svg>
+<span style="font-size: 14px; font-weight: 700; line-height: 1.4">Seit Tag 5 ist dein Bauch meistens ruhig. Die Eingewöhnung ist geschafft!</span>
+</div>
+<button type="button" style="height: 52px; border: none; border-radius: 26px; background: #FF8A6B; color: #3A140A; font-family: inherit; font-size: 16px; font-weight: 900; display: flex; align-items: center; justify-content: center; gap: 8px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>PDF für meine Betreuung</button>
+</div>
+<nav style="background: #FFFFFF; padding: 10px 14px 18px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+<a href="Minz-Kalender.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0; border-radius: 18px; text-decoration: none; color: #4C7466; font-size: 12px; font-weight: 800">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Kalender</a>
+<a href="Minzgarten-Heute.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0; border-radius: 18px; text-decoration: none; color: #4C7466; font-size: 12px; font-weight: 800">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Heute</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0; border-radius: 18px; text-decoration: none; color: #145440; background: #DDF2E6; font-size: 12px; font-weight: 900">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 17l5-5 4 4 8-8"/><path d="M15 8h5v5"/></svg>Entwicklung</a>
+<a href="Minz-Einstellungen.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0; border-radius: 18px; text-decoration: none; color: #4C7466; font-size: 12px; font-weight: 800">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Einstellungen</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

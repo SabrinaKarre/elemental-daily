@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Bakti – Stimmungen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&amp;display=swap">
+<style>
+body{margin:0}
+@keyframes hopLoop{0%,55%,100%{transform:translateY(0)}20%{transform:translateY(-12px) scale(1.04,0.96)}35%{transform:translateY(0) scale(1.06,0.92)}45%{transform:translateY(-3px)}}
+.hopLoop{animation:hopLoop 1.6s ease-out infinite;transform-origin:50% 100%}
+</style>
+</helmet>
+<div style="width: 390px; height: 560px; box-sizing: border-box; background: #E6F6EC; font-family: 'Nunito', system-ui, sans-serif; color: #17392E; padding: 24px 20px; display: flex; flex-direction: column; gap: 14px">
+<h1 style="margin: 0; font-size: 24px; font-weight: 900">Baktis Stimmungen</h1>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<div style="background: #FFFFFF; border-radius: 22px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+<svg width="84" height="74" viewBox="0 0 84 74" role="img" aria-label="Bakti verschlafen">
+<g stroke="#7FD4A8" stroke-width="4" stroke-linecap="round" fill="none"><path d="M14 30 Q8 30 6 38"/><path d="M70 30 Q76 30 78 38"/><path d="M10 50 Q4 54 4 60"/><path d="M74 50 Q80 54 80 60"/><path d="M32 14 Q30 8 34 6"/><path d="M52 14 Q54 8 50 6"/></g>
+<ellipse cx="42" cy="42" rx="32" ry="27" fill="#7FD4A8"/>
+<path d="M27 40 Q32 43 37 40" stroke="#17392E" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M47 40 Q52 43 57 40" stroke="#17392E" stroke-width="3" stroke-linecap="round" fill="none"/>
+<ellipse cx="24" cy="48" rx="5" ry="3" fill="#FF9B85"/><ellipse cx="60" cy="48" rx="5" ry="3" fill="#FF9B85"/>
+<ellipse cx="42" cy="51" rx="3" ry="2.5" fill="#17392E"/>
+<text x="66" y="14" font-family="Nunito" font-size="12" font-weight="900" fill="#4C7466">z</text><text x="74" y="6" font-family="Nunito" font-size="9" font-weight="900" fill="#4C7466">z</text>
+</svg>
+<span style="font-size: 14px; font-weight: 900">Morgens</span>
+<span style="font-size: 12px; font-weight: 700; color: #4C7466; text-align: center">Noch verschlafen</span>
+</div>
+<div style="background: #FFFFFF; border-radius: 22px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+<svg width="84" height="74" viewBox="0 0 84 74" role="img" aria-label="Bakti fröhlich">
+<g stroke="#7FD4A8" stroke-width="4" stroke-linecap="round" fill="none"><path d="M14 26 Q6 20 8 12"/><path d="M70 26 Q78 20 76 12"/><path d="M10 46 Q2 48 2 56"/><path d="M74 46 Q82 48 82 56"/><path d="M30 10 Q28 2 34 0"/><path d="M54 10 Q56 2 50 0"/></g>
+<ellipse cx="42" cy="40" rx="32" ry="28" fill="#7FD4A8"/>
+<ellipse cx="42" cy="46" rx="22" ry="16" fill="#FFFFFF" opacity="0.25"/>
+<circle cx="32" cy="36" r="4.5" fill="#17392E"/><circle cx="52" cy="36" r="4.5" fill="#17392E"/>
+<circle cx="33.5" cy="34.5" r="1.5" fill="#FFFFFF"/><circle cx="53.5" cy="34.5" r="1.5" fill="#FFFFFF"/>
+<ellipse cx="24" cy="46" rx="5" ry="3" fill="#FF9B85"/><ellipse cx="60" cy="46" rx="5" ry="3" fill="#FF9B85"/>
+<path d="M36 47 Q42 53 48 47" stroke="#17392E" stroke-width="3" stroke-linecap="round" fill="none"/>
+</svg>
+<span style="font-size: 14px; font-weight: 900">Tagsüber</span>
+<span style="font-size: 12px; font-weight: 700; color: #4C7466; text-align: center">Fröhlich dabei</span>
+</div>
+<div style="background: #FFFFFF; border-radius: 22px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+<div class="hopLoop">
+<svg width="84" height="74" viewBox="0 0 84 74" role="img" aria-label="Bakti hüpft">
+<g stroke="#7FD4A8" stroke-width="4" stroke-linecap="round" fill="none"><path d="M14 26 Q4 18 6 8"/><path d="M70 26 Q80 18 78 8"/><path d="M10 46 Q2 48 2 56"/><path d="M74 46 Q82 48 82 56"/><path d="M30 10 Q28 2 34 0"/><path d="M54 10 Q56 2 50 0"/></g>
+<ellipse cx="42" cy="40" rx="32" ry="28" fill="#7FD4A8"/>
+<ellipse cx="42" cy="46" rx="22" ry="16" fill="#FFFFFF" opacity="0.25"/>
+<circle cx="32" cy="35" r="5" fill="#17392E"/><circle cx="52" cy="35" r="5" fill="#17392E"/>
+<circle cx="34" cy="33" r="1.8" fill="#FFFFFF"/><circle cx="54" cy="33" r="1.8" fill="#FFFFFF"/>
+<ellipse cx="24" cy="46" rx="5" ry="3" fill="#FF9B85"/><ellipse cx="60" cy="46" rx="5" ry="3" fill="#FF9B85"/>
+<ellipse cx="42" cy="50" rx="5" ry="4.5" fill="#17392E"/>
+</svg>
+</div>
+<span style="font-size: 14px; font-weight: 900">Beim Abhaken</span>
+<span style="font-size: 12px; font-weight: 700; color: #4C7466; text-align: center">Ein kleiner Hüpfer</span>
+</div>
+<div style="background: #FFFFFF; border-radius: 22px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+<svg width="84" height="74" viewBox="0 0 84 74" role="img" aria-label="Bakti zufrieden am Abend">
+<path d="M72 4 a8 8 0 1 0 8 10 a6 6 0 1 1 -8 -10 Z" fill="#FFD84D"/>
+<g stroke="#7FD4A8" stroke-width="4" stroke-linecap="round" fill="none"><path d="M14 28 Q6 24 6 16"/><path d="M10 48 Q2 50 2 58"/><path d="M74 48 Q82 50 82 58"/><path d="M30 12 Q28 4 34 2"/><path d="M54 12 Q56 4 50 2"/></g>
+<ellipse cx="42" cy="42" rx="32" ry="27" fill="#7FD4A8"/>
+<ellipse cx="42" cy="47" rx="22" ry="15" fill="#FFFFFF" opacity="0.25"/>
+<path d="M27 39 Q32 35 37 39" stroke="#17392E" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M47 39 Q52 35 57 39" stroke="#17392E" stroke-width="3" stroke-linecap="round" fill="none"/>
+<ellipse cx="24" cy="48" rx="5" ry="3" fill="#FF9B85"/><ellipse cx="60" cy="48" rx="5" ry="3" fill="#FF9B85"/>
+<path d="M37 49 Q42 53 47 49" stroke="#17392E" stroke-width="3" stroke-linecap="round" fill="none"/>
+</svg>
+<span style="font-size: 14px; font-weight: 900">Abends</span>
+<span style="font-size: 12px; font-weight: 700; color: #4C7466; text-align: center">Zufrieden und ruhig</span>
+</div>
+</div>
+<div style="background: #FF8A6B; border-radius: 22px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; color: #3A140A">
+<svg width="84" height="74" viewBox="0 0 84 74" role="img" aria-label="Bakti feiert">
+<rect x="4" y="6" width="6" height="3" rx="1.5" fill="#FFD84D" transform="rotate(30 7 7)"/><rect x="72" y="4" width="6" height="3" rx="1.5" fill="#FFFFFF" transform="rotate(-25 75 5)"/><circle cx="18" cy="4" r="2" fill="#FFFFFF"/><circle cx="64" cy="14" r="2" fill="#FFD84D"/>
+<g stroke="#7FD4A8" stroke-width="4" stroke-linecap="round" fill="none"><path d="M14 30 Q4 22 6 12"/><path d="M70 30 Q80 22 78 12"/><path d="M10 50 Q2 52 2 60"/><path d="M74 50 Q82 52 82 60"/></g>
+<ellipse cx="42" cy="44" rx="32" ry="27" fill="#7FD4A8"/>
+<path d="M26 40 Q32 33 38 40" stroke="#17392E" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M46 40 Q52 33 58 40" stroke="#17392E" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+<ellipse cx="24" cy="50" rx="5" ry="3" fill="#FF9B85"/><ellipse cx="60" cy="50" rx="5" ry="3" fill="#FF9B85"/>
+<path d="M34 49 Q42 61 50 49 Z" fill="#17392E"/>
+</svg>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 16px; font-weight: 900">Tag geschafft</span>
+<span style="font-size: 13px; font-weight: 700">Bakti feiert mit Konfetti, nur in diesem Moment.</span>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":560}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

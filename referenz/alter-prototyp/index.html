@@ -1,0 +1,233 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#244b3d"><title>Elemental Daily</title><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><style>
+:root{font-family:system-ui,-apple-system,sans-serif;background:#f7f5ef;color:#244b3d}*{box-sizing:border-box}body{margin:0}main{max-width:680px;margin:auto;padding:20px 16px 108px}h1{font-size:27px;letter-spacing:-.8px;margin:4px 0 0}h2{font-size:19px;margin:0 0 14px;letter-spacing:-.35px}h3{font-size:16px;margin:0 0 8px}p{line-height:1.5}.eyebrow{font-size:11px;letter-spacing:2px;font-weight:800;color:#79917d}.sub{font-size:13px;color:#6d8274}.header{padding:12px 4px 15px}.card{background:#fffefa;border:1px solid #e8e9de;border-radius:22px;padding:20px;margin:14px 0;box-shadow:0 6px 22px #244b3d07}.hero{background:#e7efe4}.flex{display:flex;align-items:center;justify-content:space-between;gap:12px}.big{font-size:29px;font-weight:750;letter-spacing:-1px}.bar{height:9px;border-radius:20px;background:#d4e2d4;overflow:hidden;margin:13px 0}.bar>div{height:100%;background:#709b79;width:0;transition:width .15s}.small{font-size:12px;color:#6a8070}.btn,button{font:inherit;border:0;background:#244b3d;color:white;border-radius:12px;padding:12px 15px;cursor:pointer}button.alt{background:#e8efe5;color:#244b3d}button:disabled{opacity:.4}input,select,textarea{font:inherit;border:1px solid #d7e1d6;background:#fff;border-radius:10px;padding:10px;width:100%;color:#244b3d}input[type=checkbox]{width:23px;height:23px;accent-color:#547c60}label.field{display:block;font-size:13px;font-weight:650;margin:12px 0 5px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.weekday{text-align:center;font-size:11px;color:#738578;padding:8px 0}.day{min-height:65px;background:#f4f6f0;color:#244b3d;border:1px solid transparent;border-radius:12px;padding:7px 1px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:3px}.day.today{border-color:#6b9978}.day.done{background:#dfeadd}.day.partial{background:#edf1e6}.day .k{font-size:10px;color:#657c69}.hidden{display:none!important}.check{display:grid;grid-template-columns:26px 94px 1fr;align-items:center;gap:9px;border-bottom:1px solid #ecede6;padding:14px 0}.check:last-child{border:0}.check time{font-weight:700;font-size:12px}.check strong{display:block;font-size:14px}.check small{display:block;font-size:11px;color:#768579;margin-top:3px}.check:has(input:checked){opacity:.65}.check:has(input:checked) strong{text-decoration:line-through}.shake{border:1px solid #e5e9df;border-radius:16px;padding:15px;margin:13px 0}.shake .two label{font-size:12px}.shake .two input{margin-top:5px}.stat{display:flex;justify-content:space-between;border-bottom:1px solid #edf0e9;padding:12px 0}.tabs{position:fixed;bottom:0;left:0;right:0;background:#fffefa;border-top:1px solid #e2e8dc;display:flex;justify-content:center;z-index:5;padding:8px 8px max(8px,env(safe-area-inset-bottom))}.tabs-inner{display:flex;width:100%;max-width:680px}.tabs button{background:transparent;color:#6e8272;flex:1;padding:9px 2px;border-radius:12px;font-size:12px}.tabs button.active{color:#244b3d;background:#e7efe4;font-weight:750}.next{background:#f2f5eb;border-radius:15px;padding:14px;margin-bottom:12px}.note{font-size:12px;color:#718575;line-height:1.5}.warn{background:#fff4e7;color:#74563a;padding:12px;border-radius:12px;font-size:12px}.line{border:0;border-top:1px solid #e6e9e1;margin:17px 0}.topbuttons{display:flex;gap:8px}.topbuttons button{padding:9px 12px}.mood{display:flex;gap:8px}.mood button{flex:1;background:#e8efe5;color:#244b3d}.mood button.selected{background:#244b3d;color:white}#fileImport{display:none}@media(max-width:370px){.check{grid-template-columns:25px 75px 1fr;gap:6px}.day{min-height:58px}.card{padding:15px}} 
+/* Botanical watercolor design · version 19 */
+:root{font-family: 'Trebuchet MS',system-ui,-apple-system,sans-serif;background:#f6f2e8;color:#274536}
+body{background:linear-gradient(180deg,rgba(250,247,239,.15),rgba(249,246,238,.68) 320px),url('/botanical-watercolor.svg') center top / min(100%,820px) auto no-repeat,#f7f3e9;min-height:100vh}
+main{max-width:620px;padding:15px 17px 118px}
+.header{padding:32px 10px 26px;text-align:center;min-height:158px}
+.brand-mark{font-family:Georgia,serif;color:#547b5b;font-size:39px;line-height:1;margin-bottom:10px}
+.eyebrow{color:#687f65;font-size:10px;letter-spacing:2.6px;font-weight:600}
+h1,h2,.serif{font-family:Georgia,'Times New Roman',serif;font-weight:400;letter-spacing:-.65px}
+h1{font-size:37px;margin:7px 0 7px;color:#233e31}
+h2{font-size:24px;margin:0 0 15px}
+h3{font-family:Georgia,serif;font-size:19px;font-weight:400}
+.sub{color:#6c7c69}
+.card{background:rgba(255,253,246,.92);border:1px solid rgba(222,222,203,.75);border-radius:22px;padding:20px;margin:15px 0;box-shadow:0 12px 26px rgba(70,88,62,.075),0 2px 4px rgba(70,88,62,.025);backdrop-filter:blur(3px)}
+.hero{background:linear-gradient(125deg,rgba(252,250,241,.94),rgba(236,241,226,.9));border-color:#dbe3d3}
+.big{font-family:Georgia,serif;font-weight:400;font-size:37px;letter-spacing:-1px;margin-top:12px}
+.bar{height:10px;background:#dfe5d5;margin:17px 0;border-radius:30px}
+.bar>div{background:linear-gradient(90deg,#afc2a0,#527b5a);border-radius:30px}
+button{background:#365c44;border-radius:15px;transition:background .15s ease}
+button.alt{background:#e9eee2;color:#36583f}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #557d5a;outline-offset:2px}
+.calendar{gap:6px}.weekday{color:#71826c;font-size:12px}.day{min-height:61px;background:transparent;border-radius:50px;justify-content:center;gap:4px}.day.today{border-color:#587d5c;background:#d9e3d2}.day.done{background:#cadbc5}.day.partial{background:#e5ebdc}.day .k{font-size:9px}
+.next{background:linear-gradient(115deg,#e0e8d7,#f2f0e4);border:1px solid #d9e1d1;border-radius:18px;padding:18px}
+.check{grid-template-columns:27px 83px 1fr;padding:16px 0}.check input{accent-color:#5a8060}.check time{color:#6c826d}
+.shake{background:rgba(248,249,242,.78);border-radius:18px}
+.mood button{background:#e9eee3}.mood button.selected{background:#54785b}
+.tabs{background:rgba(255,253,244,.97);box-shadow:0 -4px 25px #324b3612;border-top:1px solid #e5e5d6}.tabs button{color:#72806c}.tabs button.active{background:#e4e9dc;color:#2f553d}
+@media(max-width:370px){h1{font-size:32px}.check{grid-template-columns:25px 70px 1fr}.card{padding:15px}}
+</style></head><body><main>
+<header class="header"><div class="brand-mark" aria-hidden="true">❧</div><div class="eyebrow">NOURISH · RESET · FEEL GOOD</div><h1 id="pageTitle">Elemental Daily</h1><div class="sub" id="pageSub">Dein persönlicher Begleiter</div></header>
+<section id="home">
+<div class="card hero"><div class="flex"><h2 class="serif" style="margin:0">Heute</h2><span class="sub" id="todayLabel"></span></div><div class="big"><span id="homeKcal">0</span> <span class="sub">/ <span id="homeGoal">1400</span> kcal</span></div><div class="bar"><div id="homeBar"></div></div><div class="flex"><span class="small" id="homeShakes">0 Shakes</span><span class="small" id="homeChecks">0 erledigt</span></div><button style="width:100%;margin-top:15px" id="openToday">Tagesansicht öffnen →</button></div>
+<div class="card"><div class="flex"><h2>Dein Kalender</h2><div class="topbuttons"><button class="alt" id="prevMonth">‹</button><button class="alt" id="nextMonth">›</button></div></div><p class="sub" id="monthTitle"></p><div id="calendarGrid" class="calendar"></div><p class="note">Die Zahl unter einem Datum zeigt dokumentierte Kalorien. Leere Tage bleiben ohne Wert.</p></div>
+<div class="card"><h2>Monatsüberblick</h2><div class="stat"><span>Dokumentierte Tage</span><strong id="recordedDays">0</strong></div><div class="stat"><span>Aufgenommene Kalorien</span><strong id="monthCalories">0 kcal</strong></div><div class="stat"><span>Durchschnitt je dokumentiertem Tag</span><strong id="avgCalories">–</strong></div></div></section>
+<section id="daily" class="hidden">
+<div class="flex"><button class="alt" id="backHome">‹ Kalender</button><div class="topbuttons"><button class="alt" id="prevDay">‹</button><button class="alt" id="nextDay">›</button></div></div>
+<div class="card"><div class="flex"><h2>Tagesplan</h2><input id="date" type="date" style="max-width:160px"></div><div class="next" id="nextAction"></div><div class="flex"><span class="sub">Dein Fortschritt</span><strong id="checkCount">0 / 10</strong></div><div class="bar"><div id="checkBar"></div></div><div id="checklist"></div><button class="alt" id="completeDay" style="width:100%;margin-top:12px">Tag als abgeschlossen markieren</button><p id="dayStatus" class="small"></p></div>
+<div class="card"><h2>Deine Kalorien</h2><div class="big"><span id="dayKcal">0</span> <span class="sub">/ <span id="dayGoal">1400</span> kcal</span></div><div class="bar"><div id="dayBar"></div></div><p class="sub" id="dayShakeCount"></p><h3>Tatsächliche Mengen</h3><p class="note">Trage ein, was du wirklich verwendet hast. Nur abgehakte Shakes zählen als aufgenommen.</p><div id="shakeInputs"></div><strong>Alle zubereiteten Shakes: <span id="prepared">0</span> kcal</strong><hr class="line"><button class="alt" id="applyRecipe">Berechneten Rezeptvorschlag für diesen Tag übernehmen</button><p class="note" id="applyNotice"></p></div>
+<div class="card"><h2>Wie geht es dir?</h2><label class="field">Energie</label><div class="mood" id="energyButtons"><button data-energy="1">Niedrig</button><button data-energy="2">Mittel</button><button data-energy="3">Gut</button></div><label class="field">Bauchbeschwerden</label><div class="mood" id="bellyButtons"><button data-belly="0">Keine</button><button data-belly="1">Leicht</button><button data-belly="2">Stark</button></div><label class="field" for="stool">Stuhlgang</label><select id="stool"><option value="">Keine Angabe</option><option value="normal">Unauffällig</option><option value="hart">Hart</option><option value="weich">Weich</option><option value="durchfall">Durchfall</option><option value="kein">Keiner</option></select><label class="field" for="notes">Notizen</label><textarea id="notes" rows="3" placeholder="Wie war dein Tag?"></textarea></div>
+</section>
+<section id="history" class="hidden"><div class="card"><h2>Dein Verlauf</h2><p class="sub">Deine zuletzt dokumentierten Tage</p><div id="historyList"></div></div></section>
+<section id="settings" class="hidden">
+<div class="card"><h2>Dein Ernährungsplan</h2><label class="field" for="goal">Tagesziel in kcal</label><input type="number" id="goal" min="1" step="50"><label class="field" for="shakeOption">Shakes pro Tag</label><select id="shakeOption"><option value="3">3 Shakes</option><option value="2">2 Shakes</option></select><label class="field" for="mctLimit">MCT-Höchstmenge pro Shake (g, optional)</label><input id="mctLimit" type="number" min="0" step=".1" placeholder="Keine Grenze"><p class="note">Die Rezeptberechnung skaliert Kollagen, Maltodextrin und MCT proportional. SMAP + Peptide bleibt fest. Eine MCT-Grenze begrenzt den Vorschlag; verbleibende Kalorien werden auf Kollagen und Maltodextrin verteilt.</p><div id="recipePreview" class="next"></div></div>
+<div class="card"><h2>Originalrezept als Grundlage</h2><p class="note">Ausgangsverhältnis nach Mailins Rezept: 60 g Kollagen · 45 g Maltodextrin · 15 g MCT-Öl. SMAP + Peptide: deine Ergänzung mit 12 g. Die oben angezeigten Mengen werden aus Kalorienziel und tatsächlichen kcal/g neu berechnet.</p><div class="two" id="recipeSettings"></div><h3 style="margin-top:18px">Kalorienfaktoren (kcal/g)</h3><div class="two" id="factorSettings"></div><p class="warn">Die Kalorienfaktoren für Kollagen, Maltodextrin und SMAP stammen von deinen Etiketten. MCT ist vorläufig mit 9 kcal/g angesetzt. Die Berechnung ersetzt keine individuell geprüfte Ernährungsplanung. Kollagen ist kein vollständiges Protein; SMAP-Dosierung und MCT-Verträglichkeit bitte fachlich abstimmen.</p></div>
+<div class="card"><h2>Einnahmezeiten</h2><p class="note">Wenn du eine Uhrzeit änderst, verschieben sich alle nachfolgenden Einnahmen automatisch um denselben Zeitabstand. Frühere Zeiten bleiben unverändert. Änderungen gelten für den aktuellen Plan. Bitte die Uhrzeiten im 24-Stunden-Format (HH:MM) eingeben. Zeiten nach Mitternacht werden mit „+1 Tag“ gekennzeichnet.</p><div id="timeSettings"></div><p id="timeNotice" class="note" aria-live="polite"></p></div>
+<div class="card"><h2>Datensicherung</h2><p class="note">Deine Einträge liegen lokal auf diesem Gerät. Exportiere regelmäßig eine Sicherung. Die Datei enthält sensible Angaben zu deinem Befinden.</p><button id="exportData">Daten als JSON exportieren</button><p><button class="alt" id="importButton">Sicherung importieren</button><input id="fileImport" type="file" accept=".json,application/json"></p><p id="storageNotice" class="note"></p></div></section>
+</main><nav class="tabs"><div class="tabs-inner"><button data-view="home" class="active">▦<div>Kalender</div></button><button data-view="daily">◉<div>Heute</div></button><button data-view="history">◷<div>Verlauf</div></button><button data-view="settings">⚙<div>Einstellungen</div></button></div></nav>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const defs={settings:{goal:1400,shakeOption:3,collagen:60,malto:45,mct:15,peptide:12,kc:3.6,km:3.8,ko:9,kp:3.58,mctLimit:'',times:{}},days:{}};
+const copy=o=>JSON.parse(JSON.stringify(o));
+let data=copy(defs);
+const keys=['elemental-daily-v23','elemental-daily-v22','elemental-daily-v21','elemental-daily-v20','elemental-daily-v19','elemental-daily-v18','elemental-daily-v17','elemental-daily-v16','elemental-daily-v15','elemental-daily-v14','elemental-daily-v13','elemental-daily-v12','elemental-daily-v11','elemental-daily-v10','elemental-daily-v9'];
+try{for(const key of keys){const raw=localStorage.getItem(key);if(raw){const old=JSON.parse(raw);if(old&&old.days&&old.settings){data={settings:{...defs.settings,...old.settings},days:old.days};if(!['elemental-daily-v21','elemental-daily-v20'].includes(key)){
+// Repair known legacy defaults; retain non-default custom amounts.
+if(Number(data.settings.kc)===4)data.settings.kc=3.6;
+if(Number(data.settings.km)===4)data.settings.km=3.8;
+if(Number(data.settings.ko)===10)data.settings.ko=9;
+if(Number(data.settings.kp)===3.62)data.settings.kp=3.58;
+if(Number(data.settings.malto)===23.3&&Number(data.settings.collagen)===60&&Number(data.settings.mct)===10){data.settings.malto=45;data.settings.mct=15}
+}break}}}}catch(e){}
+const tasks=[['e1','07:30','Elektrolyte + Multivitamin','Calcium bereits im Elektrolytpulver'],['nac1','07:30','NAC (optional)','Falls vorgesehen'],['s1','07:45','Shake 1','Langsam trinken'],['vit','10:00','B-Komplex (optional)','Falls vorgesehen'],['b1','11:15','Binder 1','Abstände prüfen'],['s2','12:45','Shake 2','Langsam trinken'],['b2','16:15','Binder 2','Abstände prüfen'],['s3','17:45','Shake 3','Langsam trinken'],['e2','22:00','Elektrolyte + Multivitamin',''],['nac2','22:00','NAC (optional)','Falls vorgesehen']];
+const ing=['collagen','malto','mct','peptide'],factor={collagen:'kc',malto:'km',mct:'ko',peptide:'kp'};
+const labels={collagen:'Kollagen',malto:'Maltodextrin',mct:'MCT-Öl',peptide:'SMAP + Peptide',kc:'Kollagen',km:'Maltodextrin',ko:'MCT-Öl',kp:'SMAP + Peptide'};
+const fmt=n=>Number(n||0).toLocaleString('de-DE',{maximumFractionDigits:1});
+const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+let date=today(),month=date.slice(0,7),view='home';
+const num=(x)=>Math.max(0,Number(x)||0),v=k=>num(data.settings[k]);
+const count=()=>Number(data.settings.shakeOption)===2?2:3;
+const recipe=()=>Object.fromEntries(ing.map(k=>[k,v(k)]));
+const kcal=obj=>ing.reduce((s,k)=>s+num(obj?.[k])*v(factor[k]),0);
+function suggest(){
+ const r=recipe(),target=v('goal')/count(),fixed=r.peptide*v('kp'),variable=kcal({...r,peptide:0});
+ if(!variable||target<fixed)return null;
+ let scale=(target-fixed)/variable;
+ let result={...r,collagen:r.collagen*scale,malto:r.malto*scale,mct:r.mct*scale};
+ const limit=data.settings.mctLimit===''?Infinity:num(data.settings.mctLimit);
+ if(result.mct>limit){
+  result.mct=limit;
+  const other=r.collagen*v('kc')+r.malto*v('km');
+  if(other<=0)return null;
+  const adjusted=(target-fixed-limit*v('ko'))/other;
+  if(adjusted<0)return null;
+  result.collagen=r.collagen*adjusted;result.malto=r.malto*adjusted;
+ }
+ for(const k of ['collagen','malto','mct'])result[k]=Math.round(result[k]*10)/10;
+ return result;
+}
+function day(create=false,iso=date){
+ if(!data.days[iso]&&create)data.days[iso]={checks:{},notes:''};
+ const d=data.days[iso];if(!d)return null;
+ if(create){d.checks=d.checks||{};d.shakes=d.shakes||{};for(let i=1;i<=3;i++)if(!d.shakes[i])d.shakes[i]=recipe()}
+ return d;
+}
+const doneShakes=d=>Array.from({length:count()},(_,i)=>i+1).filter(i=>d?.checks?.['s'+i]);
+const consumed=d=>doneShakes(d).reduce((s,i)=>s+kcal(d?.shakes?.[i]||recipe()),0);
+const tasksActive=()=>tasks.filter(t=>count()===3||t[0]!=='s3');
+const checkTotal=d=>tasksActive().filter(t=>d?.checks?.[t[0]]).length;
+const hasData=d=>!!(d&&(Object.values(d.checks||{}).some(Boolean)||d.notes||d.completed||d.energy!==undefined||d.belly!==undefined||d.stool||d.editedShakes));
+function save(){try{localStorage.setItem(keys[0],JSON.stringify(data));$('storageNotice').textContent='Lokal gespeichert.'}catch(e){$('storageNotice').textContent='Speichern fehlgeschlagen. Bitte Daten exportieren.'}}
+function go(name){view=name;for(const id of ['home','daily','history','settings'])$(id).classList.toggle('hidden',id!==name);document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$('pageTitle').textContent=({home:'Elemental Daily',daily:'Dein Tagesprotokoll',history:'Dein Verlauf',settings:'Deine Einstellungen'})[name];$('pageSub').textContent=name==='daily'?date.split('-').reverse().join('.'):name==='home'?'Ein Tag nach dem anderen':'Alles an einem Ort';render();window.scrollTo(0,0)}
+function renderHome(){
+ const d=day(false,today()),cal=consumed(d),goal=v('goal');
+ $('todayLabel').textContent=new Date(today()+'T12:00:00').toLocaleDateString('de-DE',{day:'numeric',month:'long'});
+ $('homeKcal').textContent=fmt(cal);$('homeGoal').textContent=fmt(goal);$('homeBar').style.width=Math.min(100,cal/Math.max(goal,1)*100)+'%';
+ $('homeShakes').textContent=doneShakes(d).length+' von '+count()+' Shakes';$('homeChecks').textContent=checkTotal(d)+' von '+tasksActive().length+' erledigt';
+ const [y,m]=month.split('-').map(Number),first=(new Date(y,m-1,1).getDay()+6)%7,last=new Date(y,m,0).getDate();
+ $('monthTitle').textContent=new Date(y,m-1,1).toLocaleDateString('de-DE',{month:'long',year:'numeric'});
+ let markup=['Mo','Di','Mi','Do','Fr','Sa','So'].map(x=>'<span class="weekday">'+x+'</span>').join('')+'<span></span>'.repeat(first);
+ let total=0,days=0;
+ for(let n=1;n<=last;n++){const iso=month+'-'+String(n).padStart(2,'0'),d=day(false,iso),has=hasData(d),c=consumed(d);
+ if(has){days++;total+=c}
+ markup+='<button class="day '+(d?.completed?'done':has?'partial':'')+(iso===today()?' today':'')+'" data-day="'+iso+'"><strong>'+n+'</strong><span class="k">'+(has?fmt(c)+' kcal':'')+'</span></button>'}
+ $('calendarGrid').innerHTML=markup;
+ $('calendarGrid').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{date=b.dataset.day;go('daily')});
+ $('recordedDays').textContent=days;$('monthCalories').textContent=fmt(total)+' kcal';$('avgCalories').textContent=days?fmt(total/days)+' kcal':'–';
+}
+function renderDaily(){
+ const d=day(true);$('date').value=date;
+ const active=tasksActive(),done=checkTotal(d),cal=consumed(d);
+ $('checkCount').textContent=done+' / '+active.length;$('checkBar').style.width=done/active.length*100+'%';
+ $('dayKcal').textContent=fmt(cal);$('dayGoal').textContent=fmt(v('goal'));$('dayBar').style.width=Math.min(100,cal/Math.max(v('goal'),1)*100)+'%';
+ $('dayShakeCount').textContent=doneShakes(d).length+' von '+count()+' Shakes dokumentiert';
+ const next=active.find(t=>!d.checks[t[0]]);
+ $('nextAction').innerHTML=next?'<span class="eyebrow">ALS NÄCHSTES</span><div class="flex"><div><strong>'+esc(next[2])+'</strong><div class="sub">'+esc(timeLabel(next))+' Uhr</div></div><button id="quickDone">Erledigt ✓</button></div>':'<strong>Alle geplanten Punkte abgehakt</strong>';
+ if(next)$('quickDone').onclick=()=>{d.checks[next[0]]=true;save();render()};
+ $('checklist').innerHTML=active.map(t=>'<label class="check"><input type="checkbox" data-check="'+t[0]+'" '+(d.checks[t[0]]?'checked':'')+'><time>'+esc(timeLabel(t))+'</time><span><strong>'+esc(t[2])+'</strong><small>'+esc(t[3])+'</small></span></label>').join('');
+ $('checklist').querySelectorAll('[data-check]').forEach(el=>el.onchange=()=>{d.checks[el.dataset.check]=el.checked;if(!el.checked)d.completed=false;save();render()});
+ $('shakeInputs').innerHTML=Array.from({length:count()},(_,j)=>{const i=j+1,r=d.shakes[i];return '<div class="shake"><div class="flex"><strong>Shake '+i+'</strong><strong>'+fmt(kcal(r))+' kcal</strong></div><div class="two">'+ing.map(k=>'<label>'+labels[k]+' (g)<input type="number" min="0" step=".1" data-portion="'+i+'" data-ingredient="'+k+'" value="'+num(r[k])+'"></label>').join('')+'</div></div>'}).join('');
+ $('shakeInputs').querySelectorAll('[data-portion]').forEach(el=>el.oninput=()=>{d.shakes[el.dataset.portion][el.dataset.ingredient]=num(el.value);d.editedShakes=true;save();renderDailyTotalsOnly()});
+ renderDailyTotalsOnly();
+ $('dayStatus').textContent=d.completed?'Tag als abgeschlossen markiert.':'Du kannst den Tag jederzeit abschließen oder weiter bearbeiten.';
+ $('completeDay').textContent=d.completed?'Abschluss zurücknehmen':'Tag als abgeschlossen markieren';
+ $('notes').value=d.notes||'';$('stool').value=d.stool||'';
+ document.querySelectorAll('[data-energy],[data-belly]').forEach(b=>{const k=b.dataset.energy!==undefined?'energy':'belly';b.classList.toggle('selected',String(d[k])===String(b.dataset[k]))});
+}
+function renderDailyTotalsOnly(){
+ const d=day(true),cal=consumed(d);$('dayKcal').textContent=fmt(cal);$('dayBar').style.width=Math.min(100,cal/Math.max(v('goal'),1)*100)+'%';
+ $('prepared').textContent=fmt(Array.from({length:count()},(_,i)=>kcal(d.shakes[i+1])).reduce((a,b)=>a+b,0));
+ $('shakeInputs').querySelectorAll('.shake').forEach((el,j)=>{el.querySelector('.flex strong:last-child').textContent=fmt(kcal(d.shakes[j+1]))+' kcal'});
+}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function renderHistory(){
+ const days=Object.keys(data.days).filter(k=>hasData(data.days[k])).sort().reverse();
+ $('historyList').innerHTML=days.length?days.map(iso=>{const d=data.days[iso];return '<button class="stat" data-history="'+iso+'" style="width:100%;background:transparent;color:#244b3d;border-radius:0;text-align:left"><span>'+iso.split('-').reverse().join('.')+(d.completed?' ✓':'')+'</span><strong>'+fmt(consumed(d))+' kcal →</strong></button>'}).join(''):'<p class="sub">Noch keine dokumentierten Tage.</p>';
+ $('historyList').querySelectorAll('[data-history]').forEach(b=>b.onclick=()=>{date=b.dataset.history;go('daily')});
+}
+// Keep absolute minute offsets so that shifts across midnight do not get discarded.
+function minuteOf(t){
+ if(!/^\d{2}:\d{2}$/.test(t))return NaN;
+ const [h,m]=t.split(':').map(Number);
+ return h<24&&m<60?h*60+m:NaN;
+}
+function absoluteTimes(){
+ let last=-1,dayOffset=0;
+ return tasks.map(t=>{
+  const clock=data.settings.times?.[t[0]]||t[1];
+  const explicit=data.settings.dayOffsets?.[t[0]];
+  let value=minuteOf(clock);
+  if(Number.isInteger(explicit)&&explicit>=0)dayOffset=explicit;
+  else if(value+dayOffset*1440<last)dayOffset++;
+  value+=dayOffset*1440;
+  last=value;
+  return value;
+ });
+}
+function formatMinute(n){const x=((n%1440)+1440)%1440;return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')}
+function timeLabel(t){
+ const clock=data.settings.times?.[t[0]]||t[1];
+ const offset=data.settings.dayOffsets?.[t[0]]||0;
+ return clock+(offset?' (+'+offset+' Tag'+(offset===1?'':'e')+')':'');
+}
+function shiftFollowingTimes(times,index,newTime){
+ const newClock=minuteOf(newTime);
+ if(index<0||index>=times.length||!Number.isFinite(newClock))return null;
+ // Interpret the selected clock time on its existing day, unless that would
+ // place it before the preceding entry; then advance to the next day.
+ let newAbs=Math.floor(times[index]/1440)*1440+newClock;
+ if(index>0)while(newAbs<times[index-1])newAbs+=1440;
+ const delta=newAbs-times[index];
+ return times.map((n,i)=>i<index?n:n+delta);
+}
+function renderSettings(){
+ $('goal').value=data.settings.goal;$('shakeOption').value=count();$('mctLimit').value=data.settings.mctLimit??'';
+ const suggestion=suggest();
+ $('recipePreview').textContent=suggestion?'Vorschlag pro Shake: '+ing.map(k=>fmt(suggestion[k])+' g '+labels[k]).join(' · ')+' ('+fmt(kcal(suggestion))+' kcal).':'Mit diesen Einstellungen ist keine passende rechnerische Aufteilung möglich.';
+ for(const [target,keys] of [['recipeSettings',ing],['factorSettings',['kc','km','ko','kp']]]){
+ $(target).innerHTML=keys.map(k=>'<label class="field">'+labels[k]+' ('+(k[0]==='k'?'kcal/g':'g')+')<input data-setting="'+k+'" type="number" min="0" step=".01" value="'+num(data.settings[k])+'"></label>').join('');
+ }
+ $('timeSettings').innerHTML=tasks.map(t=>'<div class="stat" style="align-items:center;gap:10px"><span style="font-size:13px">'+esc(t[2])+(data.settings.dayOffsets?.[t[0]]?' <small>(+'+data.settings.dayOffsets[t[0]]+' Tag)</small>':'')+'</span><input style="max-width:120px" type="text" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="Uhrzeit im 24-Stunden-Format" placeholder="HH:MM" data-time="'+t[0]+'" value="'+esc(data.settings.times?.[t[0]]||t[1])+'"></div>').join('');
+ document.querySelectorAll('[data-setting]').forEach(el=>el.oninput=()=>{
+ data.settings[el.dataset.setting]=num(el.value);
+ const r=suggest();
+ $('recipePreview').textContent=r?'Vorschlag pro Shake: '+ing.map(k=>fmt(r[k])+' g '+labels[k]).join(' · ')+' ('+fmt(kcal(r))+' kcal).':'Mit diesen Einstellungen ist keine passende rechnerische Aufteilung möglich.';
+ save();
+});
+ document.querySelectorAll('[data-time]').forEach(el=>el.onchange=()=>{
+  const changedIndex=tasks.findIndex(t=>t[0]===el.dataset.time);
+  const raw=el.value.trim();
+  const normalized=/^\d{4}$/.test(raw)?raw.slice(0,2)+':'+raw.slice(2):raw;
+  const updated=shiftFollowingTimes(absoluteTimes(),changedIndex,normalized);
+  if(!updated){alert('Bitte die Uhrzeit im 24-Stunden-Format eingeben, zum Beispiel 14:45.');renderSettings();return}
+  data.settings.times=data.settings.times||{};
+  data.settings.dayOffsets=data.settings.dayOffsets||{};
+  tasks.forEach((t,i)=>{if(i>=changedIndex){data.settings.times[t[0]]=formatMinute(updated[i]);data.settings.dayOffsets[t[0]]=Math.floor(updated[i]/1440)}});
+  save();renderSettings();
+  $('timeNotice').textContent='Änderung gespeichert. Die Tagesübersicht zeigt die neuen Zeiten.';
+ });
+}
+function render(){if(view==='home')renderHome();else if(view==='daily')renderDaily();else if(view==='history')renderHistory();else renderSettings()}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{if(b.dataset.view==='daily')date=today();go(b.dataset.view)});
+$('openToday').onclick=()=>{date=today();go('daily')};$('backHome').onclick=()=>go('home');
+$('date').onchange=()=>{if($('date').value){date=$('date').value;renderDaily()}};
+function shift(n){const [y,m,d]=date.split('-').map(Number),x=new Date(y,m-1,d+n);date=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');renderDaily()}
+$('prevDay').onclick=()=>shift(-1);$('nextDay').onclick=()=>shift(1);
+function changeMonth(n){const [y,m]=month.split('-').map(Number),d=new Date(y,m-1+n,1);month=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');renderHome()}
+$('prevMonth').onclick=()=>changeMonth(-1);$('nextMonth').onclick=()=>changeMonth(1);
+$('completeDay').onclick=()=>{const d=day(true);d.completed=!d.completed;save();renderDaily()};
+$('applyRecipe').onclick=()=>{const r=suggest();if(!r){$('applyNotice').textContent='Kein berechenbarer Vorschlag. Bitte Einstellungen prüfen.';return}const d=day(true);if(Object.values(d.checks).some(Boolean)&&!confirm('Bereits eingetragene Shake-Mengen ersetzen?'))return;for(let i=1;i<=count();i++)d.shakes[i]={...r};d.editedShakes=true;save();$('applyNotice').textContent='Vorschlag übernommen.';renderDaily()};
+$('notes').oninput=()=>{day(true).notes=$('notes').value;save()};
+$('stool').onchange=()=>{day(true).stool=$('stool').value;save()};
+document.querySelectorAll('[data-energy],[data-belly]').forEach(b=>b.onclick=()=>{const k=b.dataset.energy!==undefined?'energy':'belly';day(true)[k]=Number(b.dataset[k]);save();renderDaily()});
+$('goal').onchange=()=>{if(Number($('goal').value)>0){data.settings.goal=Number($('goal').value);save()}renderSettings()};
+$('shakeOption').onchange=()=>{data.settings.shakeOption=Number($('shakeOption').value);save();renderSettings()};
+$('mctLimit').onchange=()=>{data.settings.mctLimit=$('mctLimit').value===''?'':num($('mctLimit').value);save();renderSettings()};
+$('exportData').onclick=()=>{const blob=new Blob([JSON.stringify({format:'elemental-daily',version:19,exported:new Date().toISOString(),settings:data.settings,days:data.days},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='elemental-daily-backup-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
+$('importButton').onclick=()=>$('fileImport').click();
+$('fileImport').onchange=async()=>{const file=$('fileImport').files[0];if(!file)return;try{const incoming=JSON.parse(await file.text());if(incoming.format!=='elemental-daily'||!incoming.days||!incoming.settings||Array.isArray(incoming.days)||typeof incoming.days!=='object')throw Error('Ungültiges Format');if(!confirm('Alle bisherigen Daten durch die Sicherung ersetzen? Exportiere sie vorher, falls du sie behalten möchtest.'))return;data={settings:{...defs.settings,...incoming.settings},days:incoming.days};save();render();alert('Sicherung importiert.')}catch(e){alert('Import nicht möglich: '+e.message)}finally{$('fileImport').value=''}};
+go('home');
+})();
+</script><script>if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));</script></body></html>
