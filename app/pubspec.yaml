@@ -58,6 +58,13 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # Nunito (SIL Open Font License, siehe assets/fonts/OFL.txt), fest
+  # eingebaut, damit die App nichts aus dem Internet nachladen muss.
+  fonts:
+    - family: Nunito
+      fonts:
+        - asset: assets/fonts/Nunito.ttf
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg

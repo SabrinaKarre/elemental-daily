@@ -27,7 +27,9 @@ class ElementalDailyApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: koralle),
         scaffoldBackgroundColor: mint,
+        fontFamily: 'Nunito',
         textTheme: ThemeData.light().textTheme.apply(
+          fontFamily: 'Nunito',
           bodyColor: dunkelgruen,
           displayColor: dunkelgruen,
         ),
