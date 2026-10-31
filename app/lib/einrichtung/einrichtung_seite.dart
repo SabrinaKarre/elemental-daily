@@ -104,7 +104,7 @@ class _EinrichtungSeiteState extends State<EinrichtungSeite> {
       titel: 'Hallo, ich bin Bakti!',
       text:
           'Ich begleite dich durch deine Elementardiät. Lass uns kurz '
-          'deinen Plan einrichten. Alles kannst du später jederzeit ändern.',
+          'deinen Plan einrichten. Du kannst später alle Einstellungen noch anpassen.',
       knopf: 'Los geht’s',
       onKnopf: _weiter,
     ),
