@@ -1,0 +1,445 @@
+// Die Entwicklung nach dem Entwurf Minz-Entwicklung: Energie als große
+// Kurve, Bauch, Hunger und Schlaf als kleine Kurven, dazu Bakti.
+
+import 'package:flutter/material.dart';
+
+import '../daten/modell.dart';
+import '../design.dart';
+import '../heute/bakti.dart';
+import '../heute/bakti_spruch.dart';
+import '../zustand.dart';
+import 'auswertung.dart';
+
+const _kurveEnergie = Color(0xFF3FAE7E);
+const _kurveBauch = Color(0xFF9A7BD6);
+const _kurveHunger = Color(0xFFE5B400);
+const _kurveSchlaf = Color(0xFF5B8DEF);
+const _rasterLinie = Color(0xFFEEF5F1);
+const _wochentage = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+
+class EntwicklungSeite extends StatefulWidget {
+  const EntwicklungSeite({super.key, required this.zustand});
+
+  final AppZustand zustand;
+
+  @override
+  State<EntwicklungSeite> createState() => _EntwicklungSeiteState();
+}
+
+class _EntwicklungSeiteState extends State<EntwicklungSeite> {
+  Zeitraum _zeitraum = Zeitraum.woche;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: widget.zustand,
+      builder: (context, _) {
+        final zustand = widget.zustand;
+        final daten = zustand.daten;
+        final tage = zeitraumTage(
+          _zeitraum,
+          zustand.heuteDatum,
+          zustand.durchgang.start,
+        );
+        final einstellungen = daten.einstellungen;
+        final kleine = [
+          (bauch, _kurveBauch),
+          if (einstellungen.hungerAbfragen) (hunger, _kurveHunger),
+          if (einstellungen.schlafAbfragen) (schlaf, _kurveSchlaf),
+        ];
+
+        return SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(22, 28, 22, 28),
+            children: [
+              const Text(
+                'Entwicklung',
+                style: TextStyle(
+                  fontSize: 32,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: -0.3,
+                ),
+              ),
+              const SizedBox(height: 14),
+              _ZeitraumWahl(
+                gewaehlt: _zeitraum,
+                onGewaehlt: (z) => setState(() => _zeitraum = z),
+              ),
+              const SizedBox(height: 14),
+              _EnergieKarte(
+                werte: reihe(daten, tage, energie),
+                tage: tage,
+                vergleich: vergleich(
+                  daten,
+                  _zeitraum,
+                  zustand.heuteDatum,
+                  energie,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final (i, (groesse, farbe)) in kleine.indexed) ...[
+                    if (i > 0) const SizedBox(width: 8),
+                    Expanded(
+                      child: _KleineKarte(
+                        groesse: groesse,
+                        farbe: farbe,
+                        werte: reihe(daten, tage, groesse),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: Row(
+                  children: [
+                    const Bakti(stimmung: BaktiStimmung.froehlich, breite: 50),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        baktiHinweis(daten, tage),
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ZeitraumWahl extends StatelessWidget {
+  const _ZeitraumWahl({required this.gewaehlt, required this.onGewaehlt});
+
+  final Zeitraum gewaehlt;
+  final void Function(Zeitraum) onGewaehlt;
+
+  static const _namen = {
+    Zeitraum.woche: 'Woche',
+    Zeitraum.monat: 'Monat',
+    Zeitraum.alles: 'Alles',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Row(
+        children: [
+          for (final MapEntry(key: z, value: name) in _namen.entries)
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: z == gewaehlt,
+                child: GestureDetector(
+                  onTap: () => onGewaehlt(z),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    height: 40,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: z == gewaehlt ? gruen : Colors.transparent,
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: Text(
+                      name,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: z == gewaehlt
+                            ? FontWeight.w900
+                            : FontWeight.w800,
+                        color: z == gewaehlt ? Colors.white : dunkelgruen,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EnergieKarte extends StatelessWidget {
+  const _EnergieKarte({
+    required this.werte,
+    required this.tage,
+    required this.vergleich,
+  });
+
+  final List<int?> werte;
+  final List<String> tage;
+  final String? vergleich;
+
+  /// Beschriftungen unter der Kurve: bei einer Woche jeder Wochentag,
+  /// sonst ungefähr fünf Daten.
+  List<String> _beschriftungen() {
+    if (tage.length <= 7) {
+      return [for (final t in tage) _wochentage[datumAusText(t).weekday - 1]];
+    }
+    final schritt = (tage.length / 4).ceil();
+    return [
+      for (var i = 0; i < tage.length; i += schritt) _kurzdatum(tage[i]),
+      if ((tage.length - 1) % schritt != 0) _kurzdatum(tage.last),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final leer = werte.every((w) => w == null);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(28),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              const Expanded(
+                child: Text(
+                  'Energie',
+                  style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900),
+                ),
+              ),
+              if (vergleich case final text?)
+                Text(
+                  text,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color: gruen,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Semantics(
+            label: leer
+                ? 'Noch keine Einträge zur Energie'
+                : 'Kurve der Energie über ${tage.length} Tage',
+            child: SizedBox(
+              height: 120,
+              child: leer
+                  ? const Center(
+                      child: Text(
+                        'Noch keine Einträge',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: gedaempft,
+                        ),
+                      ),
+                    )
+                  : CustomPaint(
+                      size: Size.infinite,
+                      painter: _Kurve(
+                        werte: werte,
+                        min: energie.min,
+                        max: energie.max,
+                        farbe: _kurveEnergie,
+                        gross: true,
+                      ),
+                    ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              for (final b in _beschriftungen())
+                Text(
+                  b,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    color: gedaempft,
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "2026-11-02" → "2.11."
+String _kurzdatum(String t) {
+  final d = datumAusText(t);
+  return '${d.day}.${d.month}.';
+}
+
+class _KleineKarte extends StatelessWidget {
+  const _KleineKarte({
+    required this.groesse,
+    required this.farbe,
+    required this.werte,
+  });
+
+  final Messgroesse groesse;
+  final Color farbe;
+  final List<int?> werte;
+
+  @override
+  Widget build(BuildContext context) {
+    final durchschnitt = schnitt(werte);
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            groesse.name,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w800,
+              color: gedaempft,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            durchschnitt == null ? '–' : groesse.stufeFuer(durchschnitt),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
+          ),
+          const SizedBox(height: 6),
+          SizedBox(
+            height: 28,
+            width: double.infinity,
+            child: CustomPaint(
+              painter: _Kurve(
+                werte: werte,
+                min: groesse.min,
+                max: groesse.max,
+                farbe: farbe,
+                gross: false,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Zeichnet eine Kurve. Tage ohne Eintrag bleiben als Lücke.
+class _Kurve extends CustomPainter {
+  _Kurve({
+    required this.werte,
+    required this.min,
+    required this.max,
+    required this.farbe,
+    required this.gross,
+  });
+
+  final List<int?> werte;
+  final int min;
+  final int max;
+  final Color farbe;
+
+  /// Groß: mit Rasterlinien und Punkten, klein: nur die Linie.
+  final bool gross;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rand = gross ? 16.0 : 4.0;
+    final breite = size.width - 2 * rand;
+    final hoehe = size.height - 2 * rand;
+    double y(int wert) => rand + hoehe * (1 - (wert - min) / (max - min));
+    double x(int i) => werte.length == 1
+        ? size.width / 2
+        : rand + breite * i / (werte.length - 1);
+
+    if (gross) {
+      final raster = Paint()
+        ..color = _rasterLinie
+        ..strokeWidth = 2;
+      for (var w = min; w <= max; w++) {
+        canvas.drawLine(Offset(0, y(w)), Offset(size.width, y(w)), raster);
+      }
+    }
+
+    final linie = Paint()
+      ..color = farbe
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = gross ? 5 : 3.5
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    // Linie nur zwischen Tagen, die beide einen Eintrag haben.
+    final pfad = Path();
+    var offen = false;
+    for (final (i, w) in werte.indexed) {
+      if (w == null) {
+        offen = false;
+        continue;
+      }
+      final punkt = Offset(x(i), y(w));
+      if (offen) {
+        pfad.lineTo(punkt.dx, punkt.dy);
+      } else {
+        pfad.moveTo(punkt.dx, punkt.dy);
+        offen = true;
+      }
+    }
+    canvas.drawPath(pfad, linie);
+
+    // Punkte: groß immer, klein nur bei einzelnen Einträgen ohne Nachbarn.
+    final viele = werte.length > 14;
+    for (final (i, w) in werte.indexed) {
+      if (w == null) continue;
+      final allein =
+          (i == 0 || werte[i - 1] == null) &&
+          (i == werte.length - 1 || werte[i + 1] == null);
+      if (!gross && !allein) continue;
+      final r = gross ? (viele ? 3.5 : 6.0) : 2.5;
+      final mitte = Offset(x(i), y(w));
+      canvas.drawCircle(mitte, r, Paint()..color = Colors.white);
+      canvas.drawCircle(
+        mitte,
+        r,
+        Paint()
+          ..color = gross ? gruen : farbe
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = gross ? 3 : 2,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Kurve alt) =>
+      alt.werte != werte || alt.farbe != farbe || alt.gross != gross;
+}

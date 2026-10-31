@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'design.dart';
 import 'einstellungen/einstellungen_seite.dart';
+import 'entwicklung/entwicklung_seite.dart';
 import 'heute/heute_seite.dart';
 import 'kalender/kalender_seite.dart';
 import 'zustand.dart';
@@ -32,7 +33,7 @@ class _HauptseiteState extends State<Hauptseite> {
         children: [
           KalenderSeite(zustand: widget.zustand, sichtbar: _bereich == 0),
           HeuteSeite(zustand: widget.zustand),
-          const _KommtBald(titel: 'Entwicklung'),
+          EntwicklungSeite(zustand: widget.zustand),
           EinstellungenSeite(zustand: widget.zustand),
         ],
       ),
@@ -117,44 +118,6 @@ class _Leiste extends StatelessWidget {
                 ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Platzhalter für Bereiche, die in späteren Schritten gebaut werden.
-class _KommtBald extends StatelessWidget {
-  const _KommtBald({required this.titel});
-
-  final String titel;
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(22, 28, 22, 0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              titel,
-              style: const TextStyle(
-                fontSize: 32,
-                fontWeight: FontWeight.w900,
-                letterSpacing: -0.3,
-              ),
-            ),
-            const SizedBox(height: 14),
-            const Text(
-              'Hier wird noch gebaut. 🌱',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: gedaempft,
-              ),
-            ),
-          ],
         ),
       ),
     );
