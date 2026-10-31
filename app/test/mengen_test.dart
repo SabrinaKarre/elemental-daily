@@ -15,6 +15,7 @@ AppZustand mitZutaten() {
   final malto = Zutat(name: 'Maltodextrin', kcalPro100g: 380);
   final daten = AppDaten(
     angelegtAm: morgens,
+    einrichtungFertig: true,
     einstellungen: Einstellungen(zutaten: [kollagen, malto]),
   );
   for (final e in daten.vorlage.where((e) => e.art == EintragArt.shake)) {
@@ -120,7 +121,10 @@ void main() {
       tester,
     ) async {
       handyGross(tester);
-      final z = AppZustand(AppDaten(angelegtAm: morgens), uhr: () => morgens);
+      final z = AppZustand(
+        AppDaten(angelegtAm: morgens, einrichtungFertig: true),
+        uhr: () => morgens,
+      );
       z.abhaken(z.sortierterPlan(z.heute).first.id, erledigt: true);
       await tester.pumpWidget(ElementalDailyApp(zustand: z));
 

@@ -5,8 +5,10 @@ import 'package:elemental_daily/heute/bakti_spruch.dart';
 import 'package:elemental_daily/main.dart';
 import 'package:elemental_daily/zustand.dart';
 
-AppZustand zustandUm(DateTime zeit) =>
-    AppZustand(AppDaten(angelegtAm: zeit), uhr: () => zeit);
+AppZustand zustandUm(DateTime zeit) => AppZustand(
+  AppDaten(angelegtAm: zeit, einrichtungFertig: true),
+  uhr: () => zeit,
+);
 
 void main() {
   final morgens = DateTime(2026, 11, 2, 7, 0);
@@ -107,7 +109,10 @@ void main() {
 
   test('Der neue Tag nimmt die Vorlage, alte Tage behalten ihren Plan', () {
     var zeit = morgens;
-    final zustand = AppZustand(AppDaten(angelegtAm: zeit), uhr: () => zeit);
+    final zustand = AppZustand(
+      AppDaten(angelegtAm: zeit, einrichtungFertig: true),
+      uhr: () => zeit,
+    );
     zustand.abhaken(zustand.heute.plan.first.id, erledigt: true);
 
     zustand.daten.vorlage.removeLast();

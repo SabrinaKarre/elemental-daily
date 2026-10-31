@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'daten/speicher.dart';
 import 'design.dart';
-import 'heute/heute_seite.dart';
+import 'einrichtung/einrichtung_seite.dart';
+import 'hauptseite.dart';
 import 'zustand.dart';
 
 Future<void> main() async {
@@ -34,7 +35,13 @@ class ElementalDailyApp extends StatelessWidget {
           displayColor: dunkelgruen,
         ),
       ),
-      home: HeuteSeite(zustand: zustand),
+      // Beim allerersten Start kommt der Einrichtungsassistent.
+      home: ListenableBuilder(
+        listenable: zustand,
+        builder: (context, _) => zustand.daten.einrichtungFertig
+            ? Hauptseite(zustand: zustand)
+            : EinrichtungSeite(zustand: zustand),
+      ),
     );
   }
 }

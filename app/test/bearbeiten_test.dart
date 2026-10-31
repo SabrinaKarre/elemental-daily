@@ -7,12 +7,14 @@ import 'package:elemental_daily/zustand.dart';
 
 final morgens = DateTime(2026, 11, 2, 7, 0);
 
-AppZustand neuerZustand() =>
-    AppZustand(AppDaten(angelegtAm: morgens), uhr: () => morgens);
+AppZustand neuerZustand() => AppZustand(
+  AppDaten(angelegtAm: morgens, einrichtungFertig: true),
+  uhr: () => morgens,
+);
 
 /// Test-Bildschirm so hoch wie ein Handy, damit alles sichtbar ist.
 void handyGross(WidgetTester tester) {
-  tester.view.physicalSize = const Size(1080, 3000);
+  tester.view.physicalSize = const Size(1080, 4000);
   tester.view.devicePixelRatio = 2.6;
   addTearDown(tester.view.reset);
 }

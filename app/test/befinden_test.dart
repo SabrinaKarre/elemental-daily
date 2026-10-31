@@ -8,7 +8,11 @@ import 'package:elemental_daily/zustand.dart';
 final morgens = DateTime(2026, 11, 2, 7, 0);
 
 AppZustand neuerZustand({Einstellungen? einstellungen}) => AppZustand(
-  AppDaten(angelegtAm: morgens, einstellungen: einstellungen),
+  AppDaten(
+    angelegtAm: morgens,
+    einrichtungFertig: true,
+    einstellungen: einstellungen,
+  ),
   uhr: () => morgens,
 );
 
