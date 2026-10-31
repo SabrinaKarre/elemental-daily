@@ -123,6 +123,19 @@ class AppZustand extends ChangeNotifier {
     return eintrag;
   }
 
+  /// Wie viele Tage im laufenden Durchgang abgeschlossen sind.
+  int get abgeschlosseneTage => daten.tage.values
+      .where((t) => t.durchgangId == durchgang.id && t.abgeschlossen)
+      .length;
+
+  /// Merkt sich, dass die Funken für diesen Tag gezeigt wurden.
+  void funkenAbgespielt(String datum) {
+    final tag = daten.tage[datum];
+    if (tag == null || tag.funkenGezeigt) return;
+    tag.funkenGezeigt = true;
+    _speichern();
+  }
+
   /// „Wie geht es dir?“ für heute ändern, z. B.
   /// `befindenAendern((b) => b.energie = 2)`.
   void befindenAendern(void Function(Befinden) aenderung) {

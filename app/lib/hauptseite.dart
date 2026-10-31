@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'design.dart';
 import 'einstellungen/einstellungen_seite.dart';
 import 'heute/heute_seite.dart';
+import 'kalender/kalender_seite.dart';
 import 'zustand.dart';
 
 class Hauptseite extends StatefulWidget {
@@ -29,7 +30,7 @@ class _HauptseiteState extends State<Hauptseite> {
       body: IndexedStack(
         index: _bereich,
         children: [
-          const _KommtBald(titel: 'Kalender'),
+          KalenderSeite(zustand: widget.zustand, sichtbar: _bereich == 0),
           HeuteSeite(zustand: widget.zustand),
           const _KommtBald(titel: 'Entwicklung'),
           EinstellungenSeite(zustand: widget.zustand),
