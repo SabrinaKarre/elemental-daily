@@ -83,6 +83,11 @@ class _EinrichtungSeiteState extends State<EinrichtungSeite> {
             Expanded(
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 250),
+                // Seiten oben ausrichten statt mittig.
+                layoutBuilder: (aktuell, vorige) => Stack(
+                  alignment: Alignment.topCenter,
+                  children: [...vorige, ?aktuell],
+                ),
                 child: KeyedSubtree(
                   key: ValueKey(_seite),
                   child: SingleChildScrollView(
