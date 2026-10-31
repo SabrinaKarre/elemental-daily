@@ -16,7 +16,7 @@ Wir bauen die Android-App **Elemental Daily** neu: einen freundlichen Tagesbegle
 
 - Computer: Windows-Laptop (ThinkPad). Test-Handy: Google Pixel 5a (Android), per USB-Kabel.
 - Technik: Flutter (siehe Bauplan). Zuerst Android, iPhone eventuell später aus demselben Code.
-- Keine Server, kein Konto. Daten lokal auf dem Handy, Android Auto-Backup über das Google-Konto, Export/Import als Datei.
+- Keine Server, kein Konto. Daten lokal auf dem Handy, Android Auto-Backup über das Google-Konto. Kein Export/Import als Datei (entschieden am 31.10.2026).
 - Die App gibt keine medizinischen Empfehlungen. Texte bleiben ermutigend und neutral.
 
 ## Was in diesem Ordner liegt

@@ -284,8 +284,8 @@ class EinstellungenSeite extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              'Automatisch über dein Google-Konto. '
-                              'Export als Datei kommt später.',
+                              'Automatisch über dein Google-Konto. So '
+                              'kommen deine Daten auch auf ein neues Handy mit.',
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
