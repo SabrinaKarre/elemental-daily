@@ -2,6 +2,7 @@
 // Kurve, Bauch, Hunger und Schlaf als kleine Kurven, dazu Bakti.
 
 import 'package:flutter/material.dart';
+import 'package:printing/printing.dart';
 
 import '../daten/modell.dart';
 import '../design.dart';
@@ -9,6 +10,7 @@ import '../heute/bakti.dart';
 import '../heute/bakti_spruch.dart';
 import '../zustand.dart';
 import 'auswertung.dart';
+import 'pdf_uebersicht.dart';
 
 const _kurveEnergie = Color(0xFF3FAE7E);
 const _kurveBauch = Color(0xFF9A7BD6);
@@ -28,6 +30,38 @@ class EntwicklungSeite extends StatefulWidget {
 
 class _EntwicklungSeiteState extends State<EntwicklungSeite> {
   Zeitraum _zeitraum = Zeitraum.woche;
+  bool _pdfLaeuft = false;
+
+  /// Fragt nach den Notizen, erstellt die PDF und öffnet das Android-Fenster
+  /// zum Speichern oder Verschicken.
+  Future<void> _pdfErstellen(BuildContext context) async {
+    if (_pdfLaeuft) return;
+    final mitNotizen = await showModalBottomSheet<bool>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (_) => const _PdfFenster(),
+    );
+    if (mitNotizen == null) return;
+    setState(() => _pdfLaeuft = true);
+    try {
+      final zustand = widget.zustand;
+      final bytes = await uebersichtPdf(
+        daten: zustand.daten,
+        durchgang: zustand.durchgang,
+        heute: zustand.heuteDatum,
+        mitNotizen: mitNotizen,
+      );
+      await Printing.sharePdf(
+        bytes: bytes,
+        filename: 'elemental-daily-uebersicht-${zustand.heuteDatum}.pdf',
+      );
+    } finally {
+      if (mounted) setState(() => _pdfLaeuft = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -118,6 +152,17 @@ class _EntwicklungSeiteState extends State<EntwicklungSeite> {
                     ),
                   ],
                 ),
+              ),
+              const SizedBox(height: 14),
+              FilledButton.icon(
+                onPressed: () => _pdfErstellen(context),
+                icon: const Icon(Icons.download_rounded),
+                label: Text(
+                  _pdfLaeuft
+                      ? 'PDF wird erstellt …'
+                      : 'PDF für meine Betreuung',
+                ),
+                style: hauptKnopf,
               ),
             ],
           ),
@@ -442,4 +487,63 @@ class _Kurve extends CustomPainter {
   @override
   bool shouldRepaint(_Kurve alt) =>
       alt.werte != werte || alt.farbe != farbe || alt.gross != gross;
+}
+
+/// Vor dem Erstellen: Notizen mitnehmen oder nicht (Standard: nicht).
+class _PdfFenster extends StatefulWidget {
+  const _PdfFenster();
+
+  @override
+  State<_PdfFenster> createState() => _PdfFensterState();
+}
+
+class _PdfFensterState extends State<_PdfFenster> {
+  bool _notizen = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(22, 22, 22, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text(
+              'Übersicht als PDF',
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'Mit deinem Plan, den Kurven und jedem Tag: abgehakte Punkte, '
+              'Kalorien und wie es dir ging.',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: gedaempft,
+              ),
+            ),
+            const SizedBox(height: 8),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text(
+                'Notizen mitnehmen',
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+              ),
+              value: _notizen,
+              activeThumbColor: Colors.white,
+              activeTrackColor: gruen,
+              onChanged: (an) => setState(() => _notizen = an),
+            ),
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, _notizen),
+              style: hauptKnopf,
+              child: const Text('PDF erstellen'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
