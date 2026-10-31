@@ -454,7 +454,8 @@ class _Gestrichelt extends CustomPainter {
       center: size.center(Offset.zero),
       radius: size.width / 2 - 1,
     );
-    const striche = 16;
+    // Kleine Kreise (Legende) mit weniger Strichen, sonst wirken sie durchgezogen.
+    final striche = size.width > 30 ? 16 : 6;
     for (var i = 0; i < striche; i++) {
       canvas.drawArc(kreis, i * 2 * pi / striche, pi / striche, false, pinsel);
     }
