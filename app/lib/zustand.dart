@@ -123,6 +123,22 @@ class AppZustand extends ChangeNotifier {
     return eintrag;
   }
 
+  /// Ab dem ersten Wartetag nach dem Test kann die Diät abgeschlossen werden.
+  bool get kannAbschliessen =>
+      !durchgang.abgeschlossen && heuteTagNummer > daten.einstellungen.testtag;
+
+  /// Schließt die Diät ab, heute ist der letzte Tag. [notiz] ist das
+  /// Testergebnis in eigenen Worten, freiwillig.
+  void diaetAbschliessen(String notiz) {
+    durchgang
+      ..abgeschlossenAm = heuteDatum
+      ..ergebnisNotiz = notiz.trim();
+    _speichern();
+  }
+
+  /// Letzter Tag des Durchgangs: der Abschlusstag, solange er läuft heute.
+  String get abschlussOderHeute => durchgang.abgeschlossenAm ?? heuteDatum;
+
   /// Wie viele Tage im laufenden Durchgang abgeschlossen sind.
   int get abgeschlosseneTage => daten.tage.values
       .where((t) => t.durchgangId == durchgang.id && t.abgeschlossen)

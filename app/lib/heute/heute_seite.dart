@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../abschluss/abschluss_seite.dart';
 import '../daten/modell.dart';
 import '../design.dart';
 import '../zustand.dart';
@@ -244,6 +245,26 @@ class _HeuteSeiteState extends State<HeuteSeite> {
                 ],
                 const SizedBox(height: 14),
                 BefindenKarte(zustand: zustand),
+                if (zustand.kannAbschliessen) ...[
+                  const SizedBox(height: 18),
+                  // Sanft, nicht drängend: erst ab dem ersten Wartetag.
+                  Center(
+                    child: TextButton.icon(
+                      onPressed: () =>
+                          diaetAbschliessenFragen(context, zustand),
+                      icon: const Icon(Icons.emoji_events_outlined),
+                      label: const Text('Ergebnis da? Diät abschließen'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: gruen,
+                        textStyle: const TextStyle(
+                          fontFamily: 'Nunito',
+                          fontSize: 15,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

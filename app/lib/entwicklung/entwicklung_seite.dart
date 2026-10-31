@@ -19,6 +19,38 @@ const _kurveSchlaf = Color(0xFF5B8DEF);
 const _rasterLinie = Color(0xFFEEF5F1);
 const _wochentage = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 
+/// Die Messgrößen mit ihren Kurvenfarben, passend zu den Einstellungen.
+List<(Messgroesse, Color)> kurvenGroessen(Einstellungen e) => [
+  (energie, _kurveEnergie),
+  (bauch, _kurveBauch),
+  if (e.hungerAbfragen) (hunger, _kurveHunger),
+  if (e.schlafAbfragen) (schlaf, _kurveSchlaf),
+];
+
+/// Fragt nach den Notizen, erstellt die PDF und öffnet das Android-Fenster
+/// zum Speichern oder Verschicken. Auch von der Abschlusskarte benutzt.
+Future<void> pdfFuerBetreuung(BuildContext context, AppZustand zustand) async {
+  final mitNotizen = await showModalBottomSheet<bool>(
+    context: context,
+    backgroundColor: Colors.white,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+    ),
+    builder: (_) => const _PdfFenster(),
+  );
+  if (mitNotizen == null) return;
+  final bytes = await uebersichtPdf(
+    daten: zustand.daten,
+    durchgang: zustand.durchgang,
+    heute: zustand.abschlussOderHeute,
+    mitNotizen: mitNotizen,
+  );
+  await Printing.sharePdf(
+    bytes: bytes,
+    filename: 'elemental-daily-uebersicht-${zustand.heuteDatum}.pdf',
+  );
+}
+
 class EntwicklungSeite extends StatefulWidget {
   const EntwicklungSeite({super.key, required this.zustand});
 
@@ -32,32 +64,11 @@ class _EntwicklungSeiteState extends State<EntwicklungSeite> {
   Zeitraum _zeitraum = Zeitraum.woche;
   bool _pdfLaeuft = false;
 
-  /// Fragt nach den Notizen, erstellt die PDF und öffnet das Android-Fenster
-  /// zum Speichern oder Verschicken.
   Future<void> _pdfErstellen(BuildContext context) async {
     if (_pdfLaeuft) return;
-    final mitNotizen = await showModalBottomSheet<bool>(
-      context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (_) => const _PdfFenster(),
-    );
-    if (mitNotizen == null) return;
     setState(() => _pdfLaeuft = true);
     try {
-      final zustand = widget.zustand;
-      final bytes = await uebersichtPdf(
-        daten: zustand.daten,
-        durchgang: zustand.durchgang,
-        heute: zustand.heuteDatum,
-        mitNotizen: mitNotizen,
-      );
-      await Printing.sharePdf(
-        bytes: bytes,
-        filename: 'elemental-daily-uebersicht-${zustand.heuteDatum}.pdf',
-      );
+      await pdfFuerBetreuung(context, widget.zustand);
     } finally {
       if (mounted) setState(() => _pdfLaeuft = false);
     }
@@ -72,15 +83,12 @@ class _EntwicklungSeiteState extends State<EntwicklungSeite> {
         final daten = zustand.daten;
         final tage = zeitraumTage(
           _zeitraum,
-          zustand.heuteDatum,
+          zustand.abschlussOderHeute,
           zustand.durchgang.start,
         );
         final einstellungen = daten.einstellungen;
-        final kleine = [
-          (bauch, _kurveBauch),
-          if (einstellungen.hungerAbfragen) (hunger, _kurveHunger),
-          if (einstellungen.schlafAbfragen) (schlaf, _kurveSchlaf),
-        ];
+        // Energie hat die große Karte, die übrigen kommen klein darunter.
+        final kleine = kurvenGroessen(einstellungen).skip(1).toList();
 
         return SafeArea(
           child: ListView(
@@ -106,7 +114,7 @@ class _EntwicklungSeiteState extends State<EntwicklungSeite> {
                 vergleich: vergleich(
                   daten,
                   _zeitraum,
-                  zustand.heuteDatum,
+                  zustand.abschlussOderHeute,
                   energie,
                 ),
               ),
@@ -117,7 +125,7 @@ class _EntwicklungSeiteState extends State<EntwicklungSeite> {
                   for (final (i, (groesse, farbe)) in kleine.indexed) ...[
                     if (i > 0) const SizedBox(width: 8),
                     Expanded(
-                      child: _KleineKarte(
+                      child: KleineKurvenKarte(
                         groesse: groesse,
                         farbe: farbe,
                         werte: reihe(daten, tage, groesse),
@@ -343,8 +351,9 @@ String _kurzdatum(String t) {
   return '${d.day}.${d.month}.';
 }
 
-class _KleineKarte extends StatelessWidget {
-  const _KleineKarte({
+class KleineKurvenKarte extends StatelessWidget {
+  const KleineKurvenKarte({
+    super.key,
     required this.groesse,
     required this.farbe,
     required this.werte,

@@ -72,11 +72,18 @@ class _KalenderSeiteState extends State<KalenderSeite> {
         final (jahr, monat) = _monatAuf(_seite);
         final einstellungen = zustand.daten.einstellungen;
         final abgeschlossen = zustand.abgeschlosseneTage;
-        final meilenstein = meilensteinFuer(
-          tagNummer: zustand.heuteTagNummer,
-          abgeschlossen: abgeschlossen,
-          testtag: einstellungen.testtag,
-        );
+        final meilenstein = zustand.durchgang.abgeschlossen
+            ? (
+                titel: 'Diät geschafft!',
+                text:
+                    'Du hast es wirklich durchgezogen. '
+                    'Ich bin so stolz auf dich!',
+              )
+            : meilensteinFuer(
+                tagNummer: zustand.heuteTagNummer,
+                abgeschlossen: abgeschlossen,
+                testtag: einstellungen.testtag,
+              );
 
         return SafeArea(
           child: ListView(
@@ -310,8 +317,16 @@ class _TagZelle extends StatelessWidget {
     final heute = datum == zustand.heuteDatum;
     final testtag = zustand.daten.einstellungen.testtag;
     final nummer = zustand.durchgang.tagNummer(datum);
-    final istTesttag = nummer == testtag;
-    final wartetag = nummer > testtag && nummer <= testtag + wartetage;
+    // Nach dem Abschluss der Diät keine Test- und Wartemarken mehr.
+    final ende = zustand.durchgang.abgeschlossenAm;
+    final nachEnde = ende != null && datum.compareTo(ende) > 0;
+    final abschlusstag = datum == ende;
+    final istTesttag = nummer == testtag && !nachEnde && !abschlusstag;
+    final wartetag =
+        nummer > testtag &&
+        nummer <= testtag + wartetage &&
+        !nachEnde &&
+        !abschlusstag;
     final funken = sichtbar && geschafft && !tag!.funkenGezeigt;
 
     final beschreibung = [
@@ -321,6 +336,7 @@ class _TagZelle extends StatelessWidget {
       if (heute) 'heute',
       if (istTesttag) 'Testtag',
       if (wartetag) 'Warten aufs Ergebnis',
+      if (abschlusstag) 'Diät abgeschlossen',
     ].join(', ');
 
     return Semantics(
@@ -383,6 +399,8 @@ class _TagZelle extends StatelessWidget {
                   right: -3,
                   child: _TesttagSymbol(),
                 ),
+              if (abschlusstag)
+                const Positioned(bottom: -3, right: -3, child: _PokalSymbol()),
               if (funken)
                 _Funken(onFertig: () => zustand.funkenAbgespielt(datum)),
             ],
@@ -403,6 +421,25 @@ class _TesttagSymbol extends StatelessWidget {
       height: 18,
       decoration: const BoxDecoration(color: koralle, shape: BoxShape.circle),
       child: const Icon(Icons.science_rounded, size: 12, color: Colors.white),
+    );
+  }
+}
+
+/// Pokal für den letzten Tag der Diät.
+class _PokalSymbol extends StatelessWidget {
+  const _PokalSymbol();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 20,
+      height: 20,
+      decoration: BoxDecoration(
+        color: gelb,
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.white, width: 1.5),
+      ),
+      child: const Icon(Icons.emoji_events_rounded, size: 13, color: gelbText),
     );
   }
 }
@@ -578,6 +615,7 @@ class _Legende extends StatelessWidget {
           ),
           (punkt(farbe: gruen), 'Geschafft'),
           (const _TesttagSymbol(), 'Testtag'),
+          (const _PokalSymbol(), 'Abschluss'),
           (
             const CustomPaint(size: Size(16, 16), painter: _Gestrichelt()),
             'Warten',

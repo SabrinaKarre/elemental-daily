@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'abschluss/abschluss_seite.dart';
 import 'design.dart';
 import 'einstellungen/einstellungen_seite.dart';
 import 'entwicklung/entwicklung_seite.dart';
@@ -32,7 +33,13 @@ class _HauptseiteState extends State<Hauptseite> {
         index: _bereich,
         children: [
           KalenderSeite(zustand: widget.zustand, sichtbar: _bereich == 0),
-          HeuteSeite(zustand: widget.zustand),
+          // Nach dem Ende der Diät zeigt „Heute“ die Abschlusskarte.
+          ListenableBuilder(
+            listenable: widget.zustand,
+            builder: (context, _) => widget.zustand.durchgang.abgeschlossen
+                ? AbschlussSeite(zustand: widget.zustand)
+                : HeuteSeite(zustand: widget.zustand),
+          ),
           EntwicklungSeite(zustand: widget.zustand),
           EinstellungenSeite(zustand: widget.zustand),
         ],
