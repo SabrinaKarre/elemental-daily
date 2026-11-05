@@ -91,6 +91,8 @@ class _BearbeitenFensterState extends State<_BearbeitenFenster> {
 
   PlanEintrag get _e => widget.eintrag;
 
+  bool _erinnernSelbstGewaehlt = false;
+
   @override
   void dispose() {
     _name.dispose();
@@ -155,7 +157,14 @@ class _BearbeitenFensterState extends State<_BearbeitenFenster> {
                         fontWeight: FontWeight.w800,
                         color: dunkelgruen,
                       ),
-                      onSelected: (_) => setState(() => _e.art = art),
+                      onSelected: (_) => setState(() {
+                        _e.art = art;
+                        // Neue Zeilen: Erinnerung passend zur Art, solange
+                        // der Schalter noch nicht selbst umgelegt wurde.
+                        if (widget.neu && !_erinnernSelbstGewaehlt) {
+                          _e.erinnern = PlanEintrag.erinnernStandard(art);
+                        }
+                      }),
                     ),
                 ],
               ),
@@ -225,6 +234,37 @@ class _BearbeitenFensterState extends State<_BearbeitenFenster> {
                     ),
                   ),
                 ),
+              const SizedBox(height: 6),
+              SwitchListTile(
+                contentPadding: const EdgeInsets.only(left: 14, right: 4),
+                secondary: Icon(
+                  _e.erinnern
+                      ? Icons.notifications_active_outlined
+                      : Icons.notifications_off_outlined,
+                  color: gruen,
+                ),
+                title: const Text(
+                  'Erinnerung',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                ),
+                subtitle: Text(
+                  _e.erinnern
+                      ? 'Bakti erinnert dich zur Uhrzeit.'
+                      : 'Keine Erinnerung für diese Zeile.',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: gedaempft,
+                  ),
+                ),
+                value: _e.erinnern,
+                activeThumbColor: Colors.white,
+                activeTrackColor: gruen,
+                onChanged: (an) => setState(() {
+                  _erinnernSelbstGewaehlt = true;
+                  _e.erinnern = an;
+                }),
+              ),
               if (_e.art == EintragArt.shake) ...[
                 const SizedBox(height: 18),
                 const Text(

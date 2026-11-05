@@ -9,12 +9,17 @@ import 'package:flutter/foundation.dart';
 import 'daten/modell.dart';
 import 'daten/planung.dart';
 import 'daten/speicher.dart';
+import 'erinnerungen/benachrichtigungen.dart';
 
 class AppZustand extends ChangeNotifier {
   /// [speicher] darf in Tests fehlen, dann wird nichts auf die Festplatte
   /// geschrieben. [uhr] lässt sich in Tests auf eine feste Zeit stellen.
-  AppZustand(this.daten, {this.speicher, DateTime Function()? uhr})
-    : _uhr = uhr ?? DateTime.now {
+  AppZustand(
+    this.daten, {
+    this.speicher,
+    this.benachrichtigungen,
+    DateTime Function()? uhr,
+  }) : _uhr = uhr ?? DateTime.now {
     // Vorläufig heute Tag 1. Der Einrichtungsassistent legt den
     // richtigen Starttag fest.
     if (daten.durchgaenge.isEmpty) {
@@ -25,7 +30,14 @@ class AppZustand extends ChangeNotifier {
 
   final AppDaten daten;
   final Speicher? speicher;
+
+  /// Erlaubnis und Planung der Erinnerungen auf dem Handy. Fehlt in Tests.
+  final Benachrichtigungen? benachrichtigungen;
   final DateTime Function() _uhr;
+
+  /// Zählt Häkchen, die direkt in einer Benachrichtigung gesetzt wurden.
+  /// Die Heute-Ansicht lässt Bakti dafür hüpfen, sobald man hinschaut.
+  int huepferVonAussen = 0;
   Future<void> _letzteSpeicherung = Future.value();
 
   DateTime get jetzt => _uhr();
@@ -60,18 +72,30 @@ class AppZustand extends ChangeNotifier {
   }
 
   /// Heute, und ab jetzt gespeichert, weil gleich etwas geändert wird.
-  TagEintrag _heuteZumAendern() =>
-      daten.tage.putIfAbsent(heuteDatum, () => heute);
+  TagEintrag _heuteZumAendern() => _tagZumAendern(heuteDatum);
 
-  /// Hakt einen Eintrag von heute ab oder nimmt das Häkchen zurück.
-  void abhaken(String eintragId, {required bool erledigt}) {
-    final tag = _heuteZumAendern();
+  TagEintrag _tagZumAendern(String datum) =>
+      daten.tage.putIfAbsent(datum, () => tag(datum));
+
+  /// Hakt einen Eintrag ab oder nimmt das Häkchen zurück. Ohne [datum]
+  /// geht es um heute.
+  void abhaken(String eintragId, {required bool erledigt, String? datum}) {
+    final tag = _tagZumAendern(datum ?? heuteDatum);
     if (erledigt) {
       tag.erledigt.add(eintragId);
     } else {
       tag.erledigt.remove(eintragId);
     }
     _fertigUndSpeichern(tag);
+  }
+
+  /// „Erledigt“ in einer Benachrichtigung: abhaken wie in der App, und
+  /// Bakti hüpft, sobald die Heute-Ansicht zu sehen ist.
+  void ausBenachrichtigungAbhaken(String datum, String eintragId) {
+    final tag = daten.tage[datum];
+    if (tag != null && tag.erledigt.contains(eintragId)) return;
+    if (datum == heuteDatum) huepferVonAussen++;
+    abhaken(eintragId, erledigt: true, datum: datum);
   }
 
   /// Fügt einen neuen Eintrag in den heutigen Plan ein oder ersetzt einen
@@ -191,6 +215,9 @@ class AppZustand extends ChangeNotifier {
     int? testtag,
     bool? hungerAbfragen,
     bool? schlafAbfragen,
+    bool? erinnerungenAn,
+    int? ruheVon,
+    int? ruheBis,
   }) {
     final e = daten.einstellungen;
     final planAendern =
@@ -201,7 +228,10 @@ class AppZustand extends ChangeNotifier {
       ..shakesProTag = shakesProTag ?? e.shakesProTag
       ..testtag = testtag ?? e.testtag
       ..hungerAbfragen = hungerAbfragen ?? e.hungerAbfragen
-      ..schlafAbfragen = schlafAbfragen ?? e.schlafAbfragen;
+      ..schlafAbfragen = schlafAbfragen ?? e.schlafAbfragen
+      ..erinnerungenAn = erinnerungenAn ?? e.erinnerungenAn
+      ..ruheVon = ruheVon ?? e.ruheVon
+      ..ruheBis = ruheBis ?? e.ruheBis;
     if (planAendern) {
       daten.vorlage = shakesVerteilen(daten.vorlage, e.shakesProTag);
       mengenAnsZielAnpassen(daten.vorlage, e.zutaten, e.tagesziel);
@@ -309,6 +339,8 @@ class AppZustand extends ChangeNotifier {
 
   void _speichern() {
     notifyListeners();
+    // Erinnerungen wandern mit jeder Änderung mit.
+    benachrichtigungen?.neuPlanen(daten);
     final ziel = speicher;
     if (ziel == null) return;
     // Nacheinander speichern, nie zwei Mal gleichzeitig.

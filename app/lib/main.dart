@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'daten/speicher.dart';
 import 'design.dart';
 import 'einrichtung/einrichtung_seite.dart';
+import 'erinnerungen/benachrichtigungen.dart';
 import 'hauptseite.dart';
 import 'zustand.dart';
 
@@ -12,7 +13,19 @@ Future<void> main() async {
   final daten = await speicher.laden();
   // Beim allerersten Start entsteht so die Speicherdatei.
   await speicher.speichern(daten);
-  runApp(ElementalDailyApp(zustand: AppZustand(daten, speicher: speicher)));
+  final benachrichtigungen = await HandyBenachrichtigungen.starten();
+  final zustand = AppZustand(
+    daten,
+    speicher: speicher,
+    benachrichtigungen: benachrichtigungen,
+  );
+  benachrichtigungen
+    ..mitAppVerbinden(zustand)
+    ..neuPlanen(daten);
+  // Kommt die App wieder nach vorn, neu planen: Vielleicht ist ein neuer
+  // Tag angebrochen, oder eine Erlaubnis wurde inzwischen erteilt.
+  AppLifecycleListener(onResume: () => benachrichtigungen.neuPlanen(daten));
+  runApp(ElementalDailyApp(zustand: zustand));
 }
 
 class ElementalDailyApp extends StatelessWidget {

@@ -178,7 +178,11 @@ class _HeuteSeiteState extends State<HeuteSeite> {
                   gesamt: plan.length,
                 ),
                 const SizedBox(height: 14),
-                _BaktiKarte(spruch: spruch, hopfer: _hopfer),
+                _BaktiKarte(
+                  spruch: spruch,
+                  // Auch Häkchen aus einer Benachrichtigung lassen Bakti hüpfen.
+                  hopfer: _hopfer + zustand.huepferVonAussen,
+                ),
                 if (offene.isNotEmpty) ...[
                   const SizedBox(height: 14),
                   _AlsNaechstes(
@@ -1028,6 +1032,15 @@ class _OffeneZeile extends StatelessWidget {
                 ],
               ),
             ),
+            if (!eintrag.erinnern)
+              const Tooltip(
+                message: 'Keine Erinnerung',
+                child: Icon(
+                  Icons.notifications_off_outlined,
+                  size: 16,
+                  color: Color(0xFF9ED9BA),
+                ),
+              ),
             Semantics(
               button: true,
               label: 'Uhrzeit von ${eintrag.name} ändern',

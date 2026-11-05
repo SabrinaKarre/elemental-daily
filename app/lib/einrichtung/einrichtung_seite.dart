@@ -21,7 +21,7 @@ class EinrichtungSeite extends StatefulWidget {
 }
 
 class _EinrichtungSeiteState extends State<EinrichtungSeite> {
-  static const _anzahlSeiten = 5;
+  static const _anzahlSeiten = 6;
 
   int _seite = 0;
   int _heuteIstTag = 1;
@@ -188,6 +188,34 @@ class _EinrichtungSeiteState extends State<EinrichtungSeite> {
             onPressed: _weiter,
             style: TextButton.styleFrom(foregroundColor: gedaempft),
             child: const Text('Später in den Einstellungen'),
+          ),
+        ),
+      ],
+    ),
+    4 => _Seite(
+      bakti: BaktiStimmung.froehlich,
+      titel: 'Soll ich dich erinnern?',
+      text:
+          'Ich schicke dir gern eine sanfte Erinnerung, wenn ein Shake oder '
+          'Binder dran ist, auch wenn die App zu ist. Nachts von 23 bis '
+          '7 Uhr bleibt es ruhig. Dafür fragt dein Handy gleich einmal um '
+          'Erlaubnis.',
+      children: [
+        FilledButton(
+          onPressed: () async {
+            // Wird abgelehnt, geht es trotzdem ganz normal weiter.
+            await widget.zustand.benachrichtigungen?.erlauben();
+            _weiter();
+          },
+          style: hauptKnopf,
+          child: const Text('Ja, gern'),
+        ),
+        const SizedBox(height: 4),
+        Center(
+          child: TextButton(
+            onPressed: _weiter,
+            style: TextButton.styleFrom(foregroundColor: gedaempft),
+            child: const Text('Lieber nicht'),
           ),
         ),
       ],

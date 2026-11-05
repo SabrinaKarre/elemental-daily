@@ -216,6 +216,10 @@ void main() {
       await tester.tap(find.text('Weiter'));
       await tester.pumpAndSettle();
 
+      expect(find.text('Soll ich dich erinnern?'), findsOneWidget);
+      await tester.tap(find.text('Ja, gern'));
+      await tester.pumpAndSettle();
+
       expect(find.text('Alles bereit!'), findsOneWidget);
       await tester.tap(find.text('Zu meinem Tag'));
       await tester.pumpAndSettle();
@@ -239,6 +243,8 @@ void main() {
         await tester.pumpAndSettle();
       }
       await tester.tap(find.text('Später in den Einstellungen'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Lieber nicht'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Zu meinem Tag'));
       await tester.pumpAndSettle();

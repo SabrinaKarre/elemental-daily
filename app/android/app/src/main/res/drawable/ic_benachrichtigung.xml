@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kleines Symbol in der Benachrichtigungsleiste: Baktis runde Form mit
+     zwei Augen. Android färbt es selbst ein, deshalb nur Weiß. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M12,3.5C17,3.5 21,7.2 21,12.2C21,17 17.4,20.5 12,20.5C6.6,20.5 3,17 3,12.2C3,7.2 7,3.5 12,3.5Z
+            M9,10A1.5,1.5 0,1 0,9 13A1.5,1.5 0,1 0,9 10Z
+            M15,10A1.5,1.5 0,1 0,15 13A1.5,1.5 0,1 0,15 10Z
+            M9.2,15.3C10.6,16.6 13.4,16.6 14.8,15.3L14.1,14.6C13.1,15.5 10.9,15.5 9.9,14.6Z" />
+</vector>

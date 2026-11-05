@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Das Symbol für Erinnerungen wird nur über seinen Namen gefunden. Damit
+     es im fertigen App-Paket nicht als „unbenutzt“ entfernt wird. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_benachrichtigung" />

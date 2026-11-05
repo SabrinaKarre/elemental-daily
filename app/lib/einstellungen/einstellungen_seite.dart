@@ -3,6 +3,8 @@
 import 'package:flutter/material.dart';
 
 import '../design.dart';
+import '../erinnerungen/benachrichtigungen.dart';
+import '../heute/eintrag_bearbeiten.dart';
 import '../zahlen.dart';
 import '../zustand.dart';
 import '../zutaten_bearbeiten.dart';
@@ -266,6 +268,8 @@ class EinstellungenSeite extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
+              _ErinnerungsKarte(zustand: zustand),
+              const SizedBox(height: 12),
               const _Karte(
                 children: [
                   Row(
@@ -342,6 +346,262 @@ class EinstellungenSeite extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// Hauptschalter, Ruhezeit und Hinweise zur Erlaubnis.
+class _ErinnerungsKarte extends StatefulWidget {
+  const _ErinnerungsKarte({required this.zustand});
+
+  final AppZustand zustand;
+
+  @override
+  State<_ErinnerungsKarte> createState() => _ErinnerungsKarteState();
+}
+
+class _ErinnerungsKarteState extends State<_ErinnerungsKarte>
+    with WidgetsBindingObserver {
+  /// null, solange noch nicht nachgesehen wurde.
+  bool? _erlaubt;
+  bool? _puenktlich;
+
+  Benachrichtigungen? get _b => widget.zustand.benachrichtigungen;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _nachsehen();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Zurück aus den Handy-Einstellungen: nachsehen, was jetzt erlaubt ist.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _nachsehen();
+  }
+
+  Future<void> _nachsehen() async {
+    final b = _b;
+    if (b == null) return;
+    final erlaubt = await b.erlaubt();
+    final puenktlich = await b.puenktlichErlaubt();
+    if (!mounted) return;
+    setState(() {
+      _erlaubt = erlaubt;
+      _puenktlich = puenktlich;
+    });
+  }
+
+  Future<void> _erlauben() async {
+    final b = _b!;
+    // Hat man schon einmal abgelehnt, fragt Android nicht mehr selbst.
+    // Dann geht es direkt zur passenden Seite in den Handy-Einstellungen.
+    if (!await b.erlauben()) await b.einstellungenOeffnen();
+    await _nachsehen();
+    widget.zustand.benachrichtigungen?.neuPlanen(widget.zustand.daten);
+  }
+
+  Future<void> _ruhezeit({required bool anfang}) async {
+    final e = widget.zustand.daten.einstellungen;
+    final minuten = await uhrzeitWaehlen(
+      context,
+      anfang ? e.ruheVon : e.ruheBis,
+    );
+    if (minuten == null) return;
+    widget.zustand.einstellungenAendern(
+      ruheVon: anfang ? minuten : null,
+      ruheBis: anfang ? null : minuten,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final e = widget.zustand.daten.einstellungen;
+    return _Karte(
+      children: [
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          secondary: const _Symbol(Icons.notifications_active_outlined),
+          title: const Text(
+            'Erinnerungen',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+          ),
+          subtitle: const Text(
+            'Welche Zeile erinnert, stellst du beim Bearbeiten der Zeile ein.',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: gedaempft,
+            ),
+          ),
+          value: e.erinnerungenAn,
+          activeThumbColor: Colors.white,
+          activeTrackColor: gruen,
+          onChanged: (an) =>
+              widget.zustand.einstellungenAendern(erinnerungenAn: an),
+        ),
+        if (e.erinnerungenAn) ...[
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Ruhezeit',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                ),
+              ),
+              _Uhrzeit(
+                text: _uhrzeit(e.ruheVon),
+                label: 'Ruhezeit beginnt',
+                onTap: () => _ruhezeit(anfang: true),
+              ),
+              const Text(
+                ' bis ',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+              ),
+              _Uhrzeit(
+                text: _uhrzeit(e.ruheBis),
+                label: 'Ruhezeit endet',
+                onTap: () => _ruhezeit(anfang: false),
+              ),
+            ],
+          ),
+          const Padding(
+            padding: EdgeInsets.only(top: 2),
+            child: Text(
+              'In dieser Zeit kommen keine Erinnerungen.',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: gedaempft,
+              ),
+            ),
+          ),
+          if (_erlaubt == false)
+            _Hinweis(
+              text:
+                  'Benachrichtigungen sind für Elemental Daily noch aus. '
+                  'Damit Bakti dich erinnern kann, tippe auf den Knopf. '
+                  'Öffnen sich die Handy-Einstellungen, schalte dort '
+                  '„Benachrichtigungen“ ein und komm einfach zurück.',
+              knopf: 'Benachrichtigungen erlauben',
+              onKnopf: _erlauben,
+            )
+          else if (_erlaubt == true && _puenktlich == false)
+            _Hinweis(
+              text:
+                  'Erinnerungen können ein paar Minuten später kommen. '
+                  'Für Erinnerungen auf die Minute: Knopf antippen, '
+                  '„Wecker und Erinnerungen“ erlauben und zurückkommen.',
+              knopf: 'Pünktlich erinnern',
+              onKnopf: () async {
+                await _b!.puenktlichErlauben();
+                await _nachsehen();
+              },
+            ),
+        ],
+      ],
+    );
+  }
+}
+
+/// 23:00 aus Minuten seit Mitternacht.
+String _uhrzeit(int minuten) =>
+    '${(minuten ~/ 60).toString().padLeft(2, '0')}:'
+    '${(minuten % 60).toString().padLeft(2, '0')}';
+
+class _Uhrzeit extends StatelessWidget {
+  const _Uhrzeit({
+    required this.text,
+    required this.label,
+    required this.onTap,
+  });
+
+  final String text;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: '$label, $text',
+      excludeSemantics: true,
+      child: Material(
+        color: mintHell,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            child: Text(
+              text,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Sanfter blauer Hinweis mit Knopf.
+class _Hinweis extends StatelessWidget {
+  const _Hinweis({
+    required this.text,
+    required this.knopf,
+    required this.onKnopf,
+  });
+
+  final String text;
+  final String knopf;
+  final VoidCallback onKnopf;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: infoBlau,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            text,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: infoBlauText,
+              height: 1.35,
+            ),
+          ),
+          const SizedBox(height: 8),
+          FilledButton(
+            onPressed: onKnopf,
+            style: FilledButton.styleFrom(
+              backgroundColor: infoBlauText,
+              foregroundColor: Colors.white,
+              textStyle: const TextStyle(
+                fontFamily: 'Nunito',
+                fontSize: 14,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            child: Text(knopf),
+          ),
+        ],
+      ),
     );
   }
 }

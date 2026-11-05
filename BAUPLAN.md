@@ -49,6 +49,18 @@ Eine Android-App für Menschen, die die Elementardiät machen, auch zusammen mit
 - Testtag (Standard: Tag 15), im Einrichtungsassistenten und in den Einstellungen änderbar. Alle Test-Meilensteine richten sich danach.
 - „Neuen Durchgang starten“: beginnt wieder bei Tag 1, falls jemand die Diät wiederholen muss. Die bisherigen Tage bleiben im Verlauf erhalten.
 
+## Erinnerungen
+
+- Pro Zeile ein- und ausschaltbar, zum Beispiel an für Shakes und Binder, aus für eigene Einträge wie Tee. Die Einstellung gehört zur Zeile und wird mit „Als Vorlage speichern“ übernommen.
+- Sanfte Texte im Bakti-Ton, zum Beispiel: „Zeit für Shake 2. Bakti wartet schon.“ Keine medizinischen Aussagen.
+- Direkt aus der Benachrichtigung abhaken („Erledigt“), ohne die App zu öffnen. Bakti-Hüpfer und Fortschritt zählen dann ganz normal.
+- „Später erinnern“ verschiebt die Erinnerung um 15 Minuten.
+- Ruhezeiten (Standard: 23 bis 7 Uhr), in den Einstellungen änderbar. In dieser Zeit kommen keine Erinnerungen.
+- Erinnerungen wandern mit: Wird eine Uhrzeit verschoben (auch das automatische Nachrücken der folgenden Einträge), verschieben sich die Erinnerungen automatisch. Bereits abgehakte Zeilen erinnern nicht mehr.
+- Erinnerungen funktionieren offline und ohne Server, direkt auf dem Handy, auch wenn die App geschlossen ist und nach einem Neustart des Handys.
+- Beim ersten Start (im Einrichtungsassistenten) fragt die App einmal freundlich um Erlaubnis für Benachrichtigungen. Wird sie abgelehnt, läuft die App normal weiter, und in den Einstellungen gibt es einen Hinweis, wie man sie später einschaltet.
+- In den Einstellungen gibt es einen Hauptschalter „Erinnerungen“, um alle auf einmal an- oder auszuschalten.
+
 ## Datensicherung
 
 - Daten liegen nur auf dem Handy.
