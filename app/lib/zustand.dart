@@ -176,11 +176,29 @@ class AppZustand extends ChangeNotifier {
     _speichern();
   }
 
-  /// „Wie geht es dir?“ für heute ändern, z. B.
-  /// `befindenAendern((b) => b.energie = 2)`.
-  void befindenAendern(void Function(Befinden) aenderung) {
-    aenderung(_heuteZumAendern().befinden);
+  /// „Wie geht es dir?“ ändern, z. B. `befindenAendern((b) => b.energie = 2)`.
+  /// Ohne [datum] für heute.
+  void befindenAendern(void Function(Befinden) aenderung, {String? datum}) {
+    aenderung(_tagZumAendern(datum ?? heuteDatum).befinden);
     _speichern();
+  }
+
+  /// Der wievielte Diät-Tag ein Datum ist, im Durchgang, zu dem der Tag
+  /// gehört (bei älteren Durchgängen also deren Zählung).
+  int tagNummerAm(String datum) {
+    final id = daten.tage[datum]?.durchgangId;
+    final d =
+        daten.durchgaenge.where((d) => d.id == id).firstOrNull ?? durchgang;
+    return d.tagNummer(datum);
+  }
+
+  /// Ob sich ein Tag im Kalender öffnen lässt: Tage mit Einträgen immer,
+  /// sonst nur Tage im laufenden Durchgang (bis zu seinem Abschluss).
+  bool kannTagOeffnen(String datum) {
+    if (daten.tage.containsKey(datum)) return true;
+    if (datum.compareTo(durchgang.start) < 0) return false;
+    final ende = durchgang.abgeschlossenAm;
+    return ende == null || datum.compareTo(ende) <= 0;
   }
 
   List<Zutat> get zutaten => daten.einstellungen.zutaten;
@@ -216,6 +234,8 @@ class AppZustand extends ChangeNotifier {
     bool? hungerAbfragen,
     bool? schlafAbfragen,
     bool? erinnerungenAn,
+    bool? ruhezeitAn,
+    Aminosaeuren? aminosaeuren,
     int? ruheVon,
     int? ruheBis,
   }) {
@@ -230,6 +250,8 @@ class AppZustand extends ChangeNotifier {
       ..hungerAbfragen = hungerAbfragen ?? e.hungerAbfragen
       ..schlafAbfragen = schlafAbfragen ?? e.schlafAbfragen
       ..erinnerungenAn = erinnerungenAn ?? e.erinnerungenAn
+      ..ruhezeitAn = ruhezeitAn ?? e.ruhezeitAn
+      ..aminosaeuren = aminosaeuren ?? e.aminosaeuren
       ..ruheVon = ruheVon ?? e.ruheVon
       ..ruheBis = ruheBis ?? e.ruheBis;
     if (planAendern) {
@@ -271,6 +293,7 @@ class AppZustand extends ChangeNotifier {
     required int shakesProTag,
     required int testtag,
     required List<Zutat> zutaten,
+    Aminosaeuren aminosaeuren = Aminosaeuren.keine,
     required Map<String, double> rezept,
   }) {
     final start = datumText(jetzt.subtract(Duration(days: heuteIstTag - 1)));
@@ -285,7 +308,8 @@ class AppZustand extends ChangeNotifier {
       ..tagesziel = tagesziel
       ..shakesProTag = shakesProTag
       ..testtag = testtag
-      ..zutaten = zutaten;
+      ..zutaten = zutaten
+      ..aminosaeuren = aminosaeuren;
     daten.vorlage = shakesVerteilen(daten.vorlage, shakesProTag);
     mengenAnsZielAnpassen(daten.vorlage, zutaten, tagesziel, rezept: rezept);
     _heuteNachziehen();
@@ -294,9 +318,15 @@ class AppZustand extends ChangeNotifier {
   }
 
   /// Trägt die tatsächlich abgemessene Menge einer Zutat für einen Shake
-  /// von heute ein. Die übrigen Zutaten behalten ihre geplante Menge.
-  void istMengeSetzen(String shakeId, String zutatId, double gramm) {
-    final tag = _heuteZumAendern();
+  /// ein (ohne [datum] für heute). Die übrigen Zutaten behalten ihre
+  /// geplante Menge.
+  void istMengeSetzen(
+    String shakeId,
+    String zutatId,
+    double gramm, {
+    String? datum,
+  }) {
+    final tag = _tagZumAendern(datum ?? heuteDatum);
     final shake = tag.plan.firstWhere((e) => e.id == shakeId);
     tag.istMengen.putIfAbsent(shakeId, () => Map.of(shake.mengen))[zutatId] =
         gramm;
@@ -304,14 +334,17 @@ class AppZustand extends ChangeNotifier {
   }
 
   /// Zurück zu den geplanten Mengen.
-  void istMengenZuruecksetzen(String shakeId) {
-    _heuteZumAendern().istMengen.remove(shakeId);
+  void istMengenZuruecksetzen(String shakeId, {String? datum}) {
+    _tagZumAendern(datum ?? heuteDatum).istMengen.remove(shakeId);
     _speichern();
   }
 
   /// Kalorien aller Shakes von heute, mit Ist-Mengen, wo es welche gibt.
-  double get kalorienHeute {
-    final tag = heute;
+  double get kalorienHeute => kalorienAm(heuteDatum);
+
+  /// Kalorien aller Shakes eines Tages, mit Ist-Mengen, wo es welche gibt.
+  double kalorienAm(String datum) {
+    final tag = this.tag(datum);
     return tag.plan
         .where((e) => e.art == EintragArt.shake)
         .fold(0.0, (summe, s) => summe + kalorien(tag.mengenFuer(s), zutaten));

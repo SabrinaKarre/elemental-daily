@@ -22,15 +22,20 @@ const stuhlgangArten = {
 };
 
 class BefindenKarte extends StatelessWidget {
-  const BefindenKarte({super.key, required this.zustand});
+  const BefindenKarte({super.key, required this.zustand, this.datum});
 
   final AppZustand zustand;
 
+  /// Der Tag, um den es geht. Ohne Angabe heute.
+  final String? datum;
+
   @override
   Widget build(BuildContext context) {
-    final befinden = zustand.heute.befinden;
+    final tagDatum = datum ?? zustand.heuteDatum;
+    final befinden = zustand.tag(tagDatum).befinden;
     final einstellungen = zustand.daten.einstellungen;
-    void aendern(void Function(Befinden) a) => zustand.befindenAendern(a);
+    void aendern(void Function(Befinden) a) =>
+        zustand.befindenAendern(a, datum: tagDatum);
 
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
@@ -80,7 +85,7 @@ class BefindenKarte extends StatelessWidget {
           const SizedBox(height: 14),
           _Notizen(
             // Neuer Tag, neues Feld.
-            key: ValueKey(zustand.heuteDatum),
+            key: ValueKey(tagDatum),
             text: befinden.notizen,
             onGeaendert: (t) => aendern((b) => b.notizen = t),
           ),

@@ -32,7 +32,11 @@ class _HauptseiteState extends State<Hauptseite> {
       body: IndexedStack(
         index: _bereich,
         children: [
-          KalenderSeite(zustand: widget.zustand, sichtbar: _bereich == 0),
+          KalenderSeite(
+            zustand: widget.zustand,
+            sichtbar: _bereich == 0,
+            onHeuteOeffnen: () => setState(() => _bereich = 1),
+          ),
           // Nach dem Ende der Diät zeigt „Heute“ die Abschlusskarte.
           ListenableBuilder(
             listenable: widget.zustand,

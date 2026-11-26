@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'hilfe.dart';
+
 import 'package:elemental_daily/daten/modell.dart';
 import 'package:elemental_daily/entwicklung/auswertung.dart';
 import 'package:elemental_daily/main.dart';
@@ -17,7 +19,7 @@ void handyGross(WidgetTester tester) {
 AppZustand mitBefinden(List<int?> energien, {List<int?> baeuche = const []}) {
   var zeit = DateTime(2026, 11, 1, 20);
   final z = AppZustand(
-    AppDaten(angelegtAm: zeit, einrichtungFertig: true),
+    testDaten(angelegtAm: zeit, einrichtungFertig: true),
     uhr: () => zeit,
   );
   for (var i = 0; i < 14; i++) {

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'hilfe.dart';
+
 import 'package:elemental_daily/daten/modell.dart';
 import 'package:elemental_daily/main.dart';
 import 'package:elemental_daily/zustand.dart';
@@ -8,7 +10,7 @@ import 'package:elemental_daily/zustand.dart';
 final morgens = DateTime(2026, 11, 2, 7, 0);
 
 AppZustand neuerZustand() => AppZustand(
-  AppDaten(angelegtAm: morgens, einrichtungFertig: true),
+  testDaten(angelegtAm: morgens, einrichtungFertig: true),
   uhr: () => morgens,
 );
 

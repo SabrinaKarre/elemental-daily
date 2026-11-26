@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../daten/modell.dart';
 import '../design.dart';
 import '../einstellungen/einstellungen_seite.dart';
 import '../heute/bakti.dart';
@@ -28,6 +29,8 @@ class _EinrichtungSeiteState extends State<EinrichtungSeite> {
   late int _tagesziel = widget.zustand.daten.einstellungen.tagesziel;
   late int _shakes = widget.zustand.daten.einstellungen.shakesProTag;
   late int _testtag = widget.zustand.daten.einstellungen.testtag;
+  late Aminosaeuren _aminosaeuren =
+      widget.zustand.daten.einstellungen.aminosaeuren;
   late Rezept _rezept = (
     zutaten: widget.zustand.zutaten,
     gramm: widget.zustand.rezeptProShake,
@@ -42,6 +45,7 @@ class _EinrichtungSeiteState extends State<EinrichtungSeite> {
     testtag: _testtag,
     zutaten: _rezept.zutaten,
     rezept: _rezept.gramm,
+    aminosaeuren: _aminosaeuren,
   );
 
   @override
@@ -159,6 +163,13 @@ class _EinrichtungSeiteState extends State<EinrichtungSeite> {
           ),
         ),
         _Frage(
+          titel: 'Welche Aminosäuren nimmst du dazu?',
+          child: AminosaeurenAuswahl(
+            gewaehlt: _aminosaeuren,
+            onGewaehlt: (a) => setState(() => _aminosaeuren = a),
+          ),
+        ),
+        _Frage(
           titel: 'An welchem Tag ist dein Test?',
           child: ZahlStepper(
             text: 'Tag $_testtag',
@@ -176,6 +187,7 @@ class _EinrichtungSeiteState extends State<EinrichtungSeite> {
           gramm: _rezept.gramm,
           tagesziel: _tagesziel,
           shakesProTag: _shakes,
+          vorschlag: grundrezeptVorschlag(_aminosaeuren),
           knopfText: 'Weiter',
           ueberschrift: false,
           onFertig: (rezept) => setState(() {

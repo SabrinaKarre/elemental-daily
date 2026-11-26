@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../daten/modell.dart';
 import '../design.dart';
 import '../erinnerungen/benachrichtigungen.dart';
 import '../heute/eintrag_bearbeiten.dart';
@@ -39,6 +40,7 @@ class EinstellungenSeite extends StatelessWidget {
       gramm: zustand.rezeptProShake,
       tagesziel: e.tagesziel,
       shakesProTag: e.shakesProTag,
+      vorschlag: grundrezeptVorschlag(e.aminosaeuren),
     );
     if (rezept == null) return;
     zustand.rezeptSpeichern(rezept.zutaten, rezept.gramm);
@@ -146,6 +148,45 @@ class EinstellungenSeite extends StatelessWidget {
                           : null,
                     ),
                   ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Aminosäuren',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 8),
+                  AminosaeurenAuswahl(
+                    gewaehlt: e.aminosaeuren,
+                    onGewaehlt: (a) =>
+                        zustand.einstellungenAendern(aminosaeuren: a),
+                  ),
+                  if (e.aminosaeuren == Aminosaeuren.presslinge)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text(
+                        'Jeder Shake zeigt „+ ${presslingeProShake(e)} '
+                        'EAA-Presslinge“, passend zum Tagesziel.',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: gedaempft,
+                        ),
+                      ),
+                    ),
+                  if (e.aminosaeuren == Aminosaeuren.smap)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 6),
+                      child: Text(
+                        'SMAP gehört als Zutat ins Rezept (unten bei „Meine '
+                        'Zutaten“).',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: gedaempft,
+                        ),
+                      ),
+                    ),
                 ],
               ),
               const SizedBox(height: 12),
@@ -448,42 +489,55 @@ class _ErinnerungsKarteState extends State<_ErinnerungsKarte>
               widget.zustand.einstellungenAendern(erinnerungenAn: an),
         ),
         if (e.erinnerungenAn) ...[
-          const SizedBox(height: 4),
-          Row(
-            children: [
-              const Expanded(
-                child: Text(
-                  'Ruhezeit',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text(
+              'Ruhezeit',
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+            ),
+            value: e.ruhezeitAn,
+            activeThumbColor: Colors.white,
+            activeTrackColor: gruen,
+            onChanged: (an) =>
+                widget.zustand.einstellungenAendern(ruhezeitAn: an),
+          ),
+          if (e.ruhezeitAn) ...[
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Von',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                  ),
+                ),
+                _Uhrzeit(
+                  text: _uhrzeit(e.ruheVon),
+                  label: 'Ruhezeit beginnt',
+                  onTap: () => _ruhezeit(anfang: true),
+                ),
+                const Text(
+                  ' bis ',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+                ),
+                _Uhrzeit(
+                  text: _uhrzeit(e.ruheBis),
+                  label: 'Ruhezeit endet',
+                  onTap: () => _ruhezeit(anfang: false),
+                ),
+              ],
+            ),
+            const Padding(
+              padding: EdgeInsets.only(top: 2),
+              child: Text(
+                'In dieser Zeit kommen keine Erinnerungen.',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: gedaempft,
                 ),
               ),
-              _Uhrzeit(
-                text: _uhrzeit(e.ruheVon),
-                label: 'Ruhezeit beginnt',
-                onTap: () => _ruhezeit(anfang: true),
-              ),
-              const Text(
-                ' bis ',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
-              ),
-              _Uhrzeit(
-                text: _uhrzeit(e.ruheBis),
-                label: 'Ruhezeit endet',
-                onTap: () => _ruhezeit(anfang: false),
-              ),
-            ],
-          ),
-          const Padding(
-            padding: EdgeInsets.only(top: 2),
-            child: Text(
-              'In dieser Zeit kommen keine Erinnerungen.',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: gedaempft,
-              ),
             ),
-          ),
+          ],
           if (_erlaubt == false)
             _Hinweis(
               text:
@@ -717,6 +771,50 @@ class ZahlStepper extends StatelessWidget {
           ),
         ),
         knopf('+', 'Mehr', mehr),
+      ],
+    );
+  }
+}
+
+/// Presslinge, SMAP-Pulver oder keine (auch im Einrichtungsassistenten).
+class AminosaeurenAuswahl extends StatelessWidget {
+  const AminosaeurenAuswahl({
+    super.key,
+    required this.gewaehlt,
+    required this.onGewaehlt,
+  });
+
+  final Aminosaeuren gewaehlt;
+  final void Function(Aminosaeuren) onGewaehlt;
+
+  static const _namen = {
+    Aminosaeuren.presslinge: 'EAA-Presslinge',
+    Aminosaeuren.smap: 'SMAP-Pulver',
+    Aminosaeuren.keine: 'Keine',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      alignment: WrapAlignment.center,
+      children: [
+        for (final MapEntry(key: art, value: name) in _namen.entries)
+          ChoiceChip(
+            label: Text(name),
+            selected: gewaehlt == art,
+            showCheckmark: false,
+            selectedColor: gruen,
+            backgroundColor: const Color(0xFFEEF5F1),
+            side: BorderSide.none,
+            labelStyle: TextStyle(
+              fontFamily: 'Nunito',
+              fontWeight: FontWeight.w900,
+              color: gewaehlt == art ? Colors.white : dunkelgruen,
+            ),
+            onSelected: (_) => onGewaehlt(art),
+          ),
       ],
     );
   }

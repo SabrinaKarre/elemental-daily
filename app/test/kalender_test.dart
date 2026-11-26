@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'hilfe.dart';
+
 import 'package:elemental_daily/daten/modell.dart';
 import 'package:elemental_daily/kalender/meilensteine.dart';
 import 'package:elemental_daily/main.dart';
@@ -23,7 +25,7 @@ String titel(int tag, int abgeschlossen, {int testtag = 15}) => meilensteinFuer(
 AppZustand mitGeschafftenTagen(int geschafft) {
   var zeit = DateTime(2026, 11, 2, 9);
   final z = AppZustand(
-    AppDaten(angelegtAm: zeit, einrichtungFertig: true),
+    testDaten(angelegtAm: zeit, einrichtungFertig: true),
     uhr: () => zeit,
   );
   for (var i = 0; i < geschafft; i++) {

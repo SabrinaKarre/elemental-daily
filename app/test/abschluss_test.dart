@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'hilfe.dart';
+
 import 'package:elemental_daily/daten/modell.dart';
 import 'package:elemental_daily/main.dart';
 import 'package:elemental_daily/zustand.dart';
@@ -20,7 +22,7 @@ Finder tagZelle(String beschreibung) => find.byWidgetPredicate(
 ({AppZustand z, void Function(int) springe}) amTag(int heuteTag) {
   var zeit = DateTime(2026, 11, 1, 9);
   final z = AppZustand(
-    AppDaten(angelegtAm: zeit, einrichtungFertig: true),
+    testDaten(angelegtAm: zeit, einrichtungFertig: true),
     uhr: () => zeit,
   );
   for (var i = 1; i < heuteTag; i++) {

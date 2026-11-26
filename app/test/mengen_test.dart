@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'hilfe.dart';
+
 import 'package:elemental_daily/daten/modell.dart';
 import 'package:elemental_daily/main.dart';
 import 'package:elemental_daily/zahlen.dart';
@@ -13,10 +15,10 @@ final morgens = DateTime(2026, 11, 2, 7, 40);
 AppZustand mitZutaten() {
   final kollagen = Zutat(name: 'Kollagen', kcalPro100g: 360);
   final malto = Zutat(name: 'Maltodextrin', kcalPro100g: 380);
-  final daten = AppDaten(
+  final daten = testDaten(
     angelegtAm: morgens,
     einrichtungFertig: true,
-    einstellungen: Einstellungen(zutaten: [kollagen, malto]),
+    einstellungen: Einstellungen(tagesziel: 1400, zutaten: [kollagen, malto]),
   );
   for (final e in daten.vorlage.where((e) => e.art == EintragArt.shake)) {
     e.mengen = {kollagen.id: 60, malto.id: 45};
@@ -122,7 +124,7 @@ void main() {
     ) async {
       handyGross(tester);
       final z = AppZustand(
-        AppDaten(angelegtAm: morgens, einrichtungFertig: true),
+        testDaten(angelegtAm: morgens, einrichtungFertig: true),
         uhr: () => morgens,
       );
       z.abhaken(z.sortierterPlan(z.heute).first.id, erledigt: true);
@@ -134,22 +136,30 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Deine Zutaten'), findsOneWidget);
 
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Produkt'),
-        'Kollagen',
-      );
-      await tester.enterText(
-        find.widgetWithText(TextField, 'kcal pro 100 g'),
-        '360',
-      );
+      // Das Grundrezept steht schon da, nur die kcal fehlen noch.
+      expect(find.text('Kollagenhydrolysat'), findsOneWidget);
+      expect(find.text('Maltodextrin'), findsOneWidget);
+      expect(find.text('MCT-Öl'), findsOneWidget);
+      expect(find.text('Speichern'), findsOneWidget);
+      final kcalFelder = find.widgetWithText(TextField, 'kcal pro 100 g');
+      expect(kcalFelder, findsNWidgets(3));
+      for (final (i, kcal) in ['360', '380', '900'].indexed) {
+        await tester.enterText(kcalFelder.at(i), kcal);
+      }
       await tester.pump();
       await tester.tap(find.text('Speichern'));
       await tester.pumpAndSettle();
 
-      expect(z.zutaten.single.name, 'Kollagen');
-      expect(z.zutaten.single.kcalPro100g, 360);
+      expect(z.zutaten.map((e) => e.name), [
+        'Kollagenhydrolysat',
+        'Maltodextrin',
+        'MCT-Öl',
+      ]);
+      expect(z.zutaten.first.kcalPro100g, 360);
+      // Mengen im gleichen Verhältnis wie im Grundrezept, passend zum Ziel.
+      expect(kalorien(z.rezeptProShake, z.zutaten) * 3, closeTo(1400, 10));
       // Jetzt erscheint das Feld für die Menge.
-      expect(find.text('Kollagen'), findsOneWidget);
+      expect(find.text('Kollagenhydrolysat'), findsOneWidget);
     });
 
     testWidgets('Geplante Mengen im Shake-Fenster eintragen', (tester) async {

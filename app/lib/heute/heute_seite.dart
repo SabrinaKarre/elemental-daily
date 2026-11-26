@@ -16,10 +16,19 @@ import 'bakti_spruch.dart';
 import 'befinden_karte.dart';
 import 'eintrag_bearbeiten.dart';
 
+/// Wie ein Tag gezeigt wird: heute ganz normal, vergangene Tage zum
+/// Nachtragen (abhaken, Mengen, Befinden, aber Zeilen und Uhrzeiten
+/// bleiben fest), künftige Tage nur als Vorschau.
+enum TagArt { heute, nachtragen, vorschau }
+
 class HeuteSeite extends StatefulWidget {
-  const HeuteSeite({super.key, required this.zustand});
+  const HeuteSeite({super.key, required this.zustand, this.datum});
 
   final AppZustand zustand;
+
+  /// Ein anderer Tag aus dem Kalender. Ohne Angabe heute, dann ohne
+  /// Zurück-Knopf.
+  final String? datum;
 
   @override
   State<HeuteSeite> createState() => _HeuteSeiteState();
@@ -47,9 +56,17 @@ class _HeuteSeiteState extends State<HeuteSeite> {
     super.dispose();
   }
 
+  String get _datum => widget.datum ?? widget.zustand.heuteDatum;
+
+  TagArt get _art => switch (_datum.compareTo(widget.zustand.heuteDatum)) {
+    0 => TagArt.heute,
+    < 0 => TagArt.nachtragen,
+    _ => TagArt.vorschau,
+  };
+
   void _abhaken(PlanEintrag eintrag, {required bool erledigt}) {
     if (erledigt) _hopfer++;
-    widget.zustand.abhaken(eintrag.id, erledigt: erledigt);
+    widget.zustand.abhaken(eintrag.id, erledigt: erledigt, datum: _datum);
   }
 
   Future<void> _bearbeiten(PlanEintrag eintrag) async {
@@ -128,6 +145,7 @@ class _HeuteSeiteState extends State<HeuteSeite> {
       gramm: z.rezeptProShake,
       tagesziel: z.daten.einstellungen.tagesziel,
       shakesProTag: z.daten.einstellungen.shakesProTag,
+      vorschlag: grundrezeptVorschlag(z.daten.einstellungen.aminosaeuren),
     );
     if (rezept != null) z.rezeptSpeichern(rezept.zutaten, rezept.gramm);
   }
@@ -150,7 +168,9 @@ class _HeuteSeiteState extends State<HeuteSeite> {
       listenable: widget.zustand,
       builder: (context, _) {
         final zustand = widget.zustand;
-        final tag = zustand.heute;
+        final art = _art;
+        final heute = art == TagArt.heute;
+        final tag = zustand.tag(_datum);
         final plan = zustand.sortierterPlan(tag);
         final erledigte = plan
             .where((e) => tag.erledigt.contains(e.id))
@@ -158,22 +178,41 @@ class _HeuteSeiteState extends State<HeuteSeite> {
         final offene = plan.where((e) => !tag.erledigt.contains(e.id)).toList();
         final jetzt = zustand.jetzt;
         final minutenJetzt = jetzt.hour * 60 + jetzt.minute;
-        final spruch = baktiSpruch(
-          erledigt: erledigte.length,
-          gesamt: plan.length,
-          // Erst wenn auch der letzte Eintrag des Tages über eine Stunde
-          // her ist, nicht schon, wenn nur der letzte offene vorbei ist.
-          allesVorbei:
-              offene.isNotEmpty && plan.last.minuten + 60 < minutenJetzt,
-        );
+        final BaktiSpruch spruch = art == TagArt.vorschau
+            ? (
+                titel: 'Vorschau',
+                text:
+                    'So sieht dein Plan an diesem Tag aus. Abhaken kannst '
+                    'du, wenn der Tag da ist.',
+                stimmung: BaktiStimmung.froehlich,
+              )
+            : baktiSpruch(
+                erledigt: erledigte.length,
+                gesamt: plan.length,
+                // Erst wenn auch der letzte Eintrag des Tages über eine
+                // Stunde her ist, nicht schon, wenn nur der letzte offene
+                // vorbei ist. Vergangene Tage sind ganz vorbei.
+                allesVorbei:
+                    offene.isNotEmpty &&
+                    (!heute || plan.last.minuten + 60 < minutenJetzt),
+              );
+        // Der Punkt in der Korallen-Karte: heute „Als Nächstes“, an
+        // vergangenen Tagen „Noch offen“, in der Vorschau keiner.
+        final naechster = art == TagArt.vorschau ? null : offene.firstOrNull;
 
         return Scaffold(
           body: SafeArea(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(22, 28, 22, 28),
+              padding: EdgeInsets.fromLTRB(
+                22,
+                widget.datum == null ? 28 : 8,
+                22,
+                28,
+              ),
               children: [
+                if (widget.datum != null) _Zurueck(datum: _datum),
                 _Kopf(
-                  tagNummer: zustand.heuteTagNummer,
+                  tagNummer: zustand.tagNummerAm(_datum),
                   erledigt: erledigte.length,
                   gesamt: plan.length,
                 ),
@@ -181,39 +220,49 @@ class _HeuteSeiteState extends State<HeuteSeite> {
                 _BaktiKarte(
                   spruch: spruch,
                   // Auch Häkchen aus einer Benachrichtigung lassen Bakti hüpfen.
-                  hopfer: _hopfer + zustand.huepferVonAussen,
+                  hopfer: _hopfer + (heute ? zustand.huepferVonAussen : 0),
                 ),
-                if (offene.isNotEmpty) ...[
+                if (naechster != null) ...[
                   const SizedBox(height: 14),
                   _AlsNaechstes(
                     // Neuer Schlüssel je Eintrag: Die Mengen klappen zu,
                     // sobald der nächste Punkt drankommt.
-                    key: ValueKey(offene.first.id),
-                    eintrag: offene.first,
-                    onErledigt: () => _abhaken(offene.first, erledigt: true),
-                    onBearbeiten: () => _bearbeiten(offene.first),
-                    mengen: offene.first.art != EintragArt.shake
+                    key: ValueKey(naechster.id),
+                    eintrag: naechster,
+                    hinweis: hinweisMitZusatz(
+                      naechster,
+                      zustand.daten.einstellungen,
+                    ),
+                    ueberschrift: heute ? 'ALS NÄCHSTES' : 'NOCH OFFEN',
+                    onErledigt: () => _abhaken(naechster, erledigt: true),
+                    onBearbeiten: heute ? () => _bearbeiten(naechster) : null,
+                    mengen: naechster.art != EintragArt.shake
                         ? null
                         : _IstMengen(
                             zustand: zustand,
-                            shake: offene.first,
+                            datum: _datum,
+                            shake: naechster,
                             onZutatenAnlegen: _zutatenAnlegen,
                           ),
                   ),
                 ],
                 const SizedBox(height: 14),
                 _Liste(
+                  einstellungen: zustand.daten.einstellungen,
                   erledigte: erledigte,
-                  offene: offene.skip(1).toList(),
+                  offene: naechster == null ? offene : offene.skip(1).toList(),
                   erledigteOffen: _erledigteOffen,
                   onErledigteUmschalten: () =>
                       setState(() => _erledigteOffen = !_erledigteOffen),
-                  onAbhaken: _abhaken,
-                  onBearbeiten: _bearbeiten,
-                  onUhrzeit: _uhrzeit,
-                  onEinfuegenVor: (danach) => _einfuegen(plan, danach),
+                  onAbhaken: art == TagArt.vorschau ? null : _abhaken,
+                  // Zeilen und Uhrzeiten ändern geht nur heute.
+                  onBearbeiten: heute ? _bearbeiten : null,
+                  onUhrzeit: heute ? _uhrzeit : null,
+                  onEinfuegenVor: heute
+                      ? (danach) => _einfuegen(plan, danach)
+                      : null,
                 ),
-                if (zustand.heuteWeichtVonVorlageAb) ...[
+                if (heute && zustand.heuteWeichtVonVorlageAb) ...[
                   const SizedBox(height: 14),
                   OutlinedButton.icon(
                     onPressed: _alsVorlageSpeichern,
@@ -247,9 +296,11 @@ class _HeuteSeiteState extends State<HeuteSeite> {
                     ),
                   ),
                 ],
-                const SizedBox(height: 14),
-                BefindenKarte(zustand: zustand),
-                if (zustand.kannAbschliessen) ...[
+                if (art != TagArt.vorschau) ...[
+                  const SizedBox(height: 14),
+                  BefindenKarte(zustand: zustand, datum: _datum),
+                ],
+                if (heute && zustand.kannAbschliessen) ...[
                   const SizedBox(height: 18),
                   // Sanft, nicht drängend: erst ab dem ersten Wartetag.
                   Center(
@@ -279,6 +330,62 @@ class _HeuteSeiteState extends State<HeuteSeite> {
 }
 
 const _weiss = Colors.white;
+
+const _wochentage = [
+  'Montag',
+  'Dienstag',
+  'Mittwoch',
+  'Donnerstag',
+  'Freitag',
+  'Samstag',
+  'Sonntag',
+];
+const _monate = [
+  'Januar',
+  'Februar',
+  'März',
+  'April',
+  'Mai',
+  'Juni',
+  'Juli',
+  'August',
+  'September',
+  'Oktober',
+  'November',
+  'Dezember',
+];
+
+/// Kopfzeile für einen Tag aus dem Kalender: Zurück-Knopf und Datum.
+class _Zurueck extends StatelessWidget {
+  const _Zurueck({required this.datum});
+
+  final String datum;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = datumAusText(datum);
+    return Row(
+      children: [
+        IconButton(
+          tooltip: 'Zurück zum Kalender',
+          onPressed: () => Navigator.pop(context),
+          icon: const Icon(Icons.arrow_back_rounded),
+          style: IconButton.styleFrom(foregroundColor: dunkelgruen),
+        ),
+        Expanded(
+          child: Text(
+            '${_wochentage[d.weekday - 1]}, ${d.day}. ${_monate[d.month - 1]}',
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              color: gedaempft,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
 
 class _Kopf extends StatelessWidget {
   const _Kopf({
@@ -401,14 +508,22 @@ class _AlsNaechstes extends StatelessWidget {
   const _AlsNaechstes({
     super.key,
     required this.eintrag,
+    required this.hinweis,
+    required this.ueberschrift,
     required this.onErledigt,
     required this.onBearbeiten,
     this.mengen,
   });
 
   final PlanEintrag eintrag;
+
+  /// Hinweis der Zeile samt Zusatz wie „+ 4 EAA-Presslinge“.
+  final String hinweis;
+  final String ueberschrift;
   final VoidCallback onErledigt;
-  final VoidCallback onBearbeiten;
+
+  /// null: Die Zeile lässt sich hier nicht bearbeiten.
+  final VoidCallback? onBearbeiten;
 
   /// Bei Shakes: der aufklappbare Bereich für die Ist-Mengen.
   final Widget? mengen;
@@ -439,7 +554,7 @@ class _AlsNaechstes extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'ALS NÄCHSTES · ${eintrag.uhrzeit}',
+                  '$ueberschrift · ${eintrag.uhrzeit}',
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w900,
@@ -456,10 +571,10 @@ class _AlsNaechstes extends StatelessWidget {
                     color: koralleText,
                   ),
                 ),
-                if (eintrag.hinweis.isNotEmpty) ...[
+                if (hinweis.isNotEmpty) ...[
                   const SizedBox(height: 2),
                   Text(
-                    eintrag.hinweis,
+                    hinweis,
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
@@ -502,11 +617,13 @@ class _AlsNaechstes extends StatelessWidget {
 class _IstMengen extends StatefulWidget {
   const _IstMengen({
     required this.zustand,
+    required this.datum,
     required this.shake,
     required this.onZutatenAnlegen,
   });
 
   final AppZustand zustand;
+  final String datum;
   final PlanEintrag shake;
   final VoidCallback onZutatenAnlegen;
 
@@ -521,7 +638,7 @@ class _IstMengenState extends State<_IstMengen> {
   Widget build(BuildContext context) {
     const hell = Color(0xFFFFE3DA);
     final zustand = widget.zustand;
-    final tag = zustand.heute;
+    final tag = zustand.tag(widget.datum);
     final zutaten = zustand.zutaten;
     final mengen = tag.mengenFuer(widget.shake);
     final angepasst = tag.istMengen.containsKey(widget.shake.id);
@@ -606,6 +723,7 @@ class _IstMengenState extends State<_IstMengen> {
                               widget.shake.id,
                               zutat.id,
                               gramm,
+                              datum: widget.datum,
                             ),
                           ),
                       ],
@@ -617,7 +735,8 @@ class _IstMengenState extends State<_IstMengen> {
                       style: klein.copyWith(fontWeight: FontWeight.w900),
                     ),
                     Text(
-                      'Heute gesamt: ${kcalText(zustand.kalorienHeute)} '
+                      '${widget.datum == zustand.heuteDatum ? 'Heute' : 'Tag'} '
+                      'gesamt: ${kcalText(zustand.kalorienAm(widget.datum))} '
                       'von ${kcalText(zustand.daten.einstellungen.tagesziel.toDouble())}',
                       style: klein,
                     ),
@@ -626,7 +745,10 @@ class _IstMengenState extends State<_IstMengen> {
                         if (angepasst)
                           TextButton(
                             onPressed: () {
-                              zustand.istMengenZuruecksetzen(widget.shake.id);
+                              zustand.istMengenZuruecksetzen(
+                                widget.shake.id,
+                                datum: widget.datum,
+                              );
                               // Felder neu aufbauen, damit sie die
                               // geplanten Werte zeigen.
                               setState(() {});
@@ -742,6 +864,7 @@ class _GrammFeldState extends State<_GrammFeld> {
 
 class _Liste extends StatelessWidget {
   const _Liste({
+    required this.einstellungen,
     required this.erledigte,
     required this.offene,
     required this.erledigteOffen,
@@ -752,18 +875,21 @@ class _Liste extends StatelessWidget {
     required this.onEinfuegenVor,
   });
 
+  final Einstellungen einstellungen;
   final List<PlanEintrag> erledigte;
 
   /// Die offenen Einträge nach dem, der in „Als Nächstes“ steht.
   final List<PlanEintrag> offene;
   final bool erledigteOffen;
   final VoidCallback onErledigteUmschalten;
-  final void Function(PlanEintrag, {required bool erledigt}) onAbhaken;
-  final void Function(PlanEintrag) onBearbeiten;
-  final void Function(PlanEintrag) onUhrzeit;
+
+  // Was null ist, geht an diesem Tag nicht (z. B. in der Vorschau).
+  final void Function(PlanEintrag, {required bool erledigt})? onAbhaken;
+  final void Function(PlanEintrag)? onBearbeiten;
+  final void Function(PlanEintrag)? onUhrzeit;
 
   /// Neuen Eintrag vor diesem einfügen, bei null ans Ende.
-  final void Function(PlanEintrag?) onEinfuegenVor;
+  final void Function(PlanEintrag?)? onEinfuegenVor;
 
   @override
   Widget build(BuildContext context) {
@@ -823,7 +949,13 @@ class _Liste extends StatelessWidget {
                         for (final e in erledigte)
                           _ErledigteZeile(
                             eintrag: e,
-                            onZurueck: () => onAbhaken(e, erledigt: false),
+                            onZurueck: switch (onAbhaken) {
+                              final abhaken? => () => abhaken(
+                                e,
+                                erledigt: false,
+                              ),
+                              null => null,
+                            },
                           ),
                       ],
                     )
@@ -831,15 +963,27 @@ class _Liste extends StatelessWidget {
             ),
           ],
           for (final e in offene) ...[
-            _EinfuegeLinie(onTap: () => onEinfuegenVor(e)),
+            if (onEinfuegenVor case final einfuegen?)
+              _EinfuegeLinie(onTap: () => einfuegen(e)),
             _OffeneZeile(
               eintrag: e,
-              onAbhaken: () => onAbhaken(e, erledigt: true),
-              onBearbeiten: () => onBearbeiten(e),
-              onUhrzeit: () => onUhrzeit(e),
+              hinweis: hinweisMitZusatz(e, einstellungen),
+              onAbhaken: switch (onAbhaken) {
+                final abhaken? => () => abhaken(e, erledigt: true),
+                null => null,
+              },
+              onBearbeiten: switch (onBearbeiten) {
+                final bearbeiten? => () => bearbeiten(e),
+                null => null,
+              },
+              onUhrzeit: switch (onUhrzeit) {
+                final uhrzeit? => () => uhrzeit(e),
+                null => null,
+              },
             ),
           ],
-          _EinfuegeLinie(onTap: () => onEinfuegenVor(null)),
+          if (onEinfuegenVor case final einfuegen?)
+            _EinfuegeLinie(onTap: () => einfuegen(null)),
         ],
       ),
     );
@@ -850,7 +994,7 @@ class _ErledigteZeile extends StatelessWidget {
   const _ErledigteZeile({required this.eintrag, required this.onZurueck});
 
   final PlanEintrag eintrag;
-  final VoidCallback onZurueck;
+  final VoidCallback? onZurueck;
 
   @override
   Widget build(BuildContext context) {
@@ -880,18 +1024,19 @@ class _ErledigteZeile extends StatelessWidget {
               ),
             ),
           ),
-          TextButton(
-            onPressed: onZurueck,
-            style: TextButton.styleFrom(foregroundColor: gedaempft),
-            child: const Text(
-              'Zurück',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
-                decoration: TextDecoration.underline,
+          if (onZurueck != null)
+            TextButton(
+              onPressed: onZurueck,
+              style: TextButton.styleFrom(foregroundColor: gedaempft),
+              child: const Text(
+                'Zurück',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  decoration: TextDecoration.underline,
+                ),
               ),
             ),
-          ),
         ],
       ),
     );
@@ -948,19 +1093,35 @@ class _EinfuegeLinie extends StatelessWidget {
 class _OffeneZeile extends StatelessWidget {
   const _OffeneZeile({
     required this.eintrag,
+    required this.hinweis,
     required this.onAbhaken,
     required this.onBearbeiten,
     required this.onUhrzeit,
   });
 
   final PlanEintrag eintrag;
-  final VoidCallback onAbhaken;
-  final VoidCallback onBearbeiten;
-  final VoidCallback onUhrzeit;
+
+  /// Hinweis der Zeile samt Zusatz wie „+ 4 EAA-Presslinge“.
+  final String hinweis;
+
+  // null: geht an diesem Tag nicht.
+  final VoidCallback? onAbhaken;
+  final VoidCallback? onBearbeiten;
+  final VoidCallback? onUhrzeit;
 
   @override
   Widget build(BuildContext context) {
     final aussehen = artAussehen(eintrag.art);
+    final uhrzeit = Text(
+      eintrag.uhrzeit,
+      style: TextStyle(
+        fontSize: 14,
+        fontWeight: FontWeight.w800,
+        color: gedaempft,
+        decoration: onUhrzeit == null ? null : TextDecoration.underline,
+        decorationColor: const Color(0xFFB8DCC9),
+      ),
+    );
     return InkWell(
       borderRadius: BorderRadius.circular(18),
       onTap: onBearbeiten,
@@ -968,26 +1129,28 @@ class _OffeneZeile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         child: Row(
           children: [
-            Semantics(
-              button: true,
-              label: '${eintrag.name} abhaken',
-              child: _NachgebenderKnopf(
-                onTap: onAbhaken,
-                child: Container(
-                  width: 30,
-                  height: 30,
-                  decoration: BoxDecoration(
-                    color: _weiss,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: const Color(0xFF9ED9BA),
-                      width: 2.5,
+            if (onAbhaken case final abhaken?) ...[
+              Semantics(
+                button: true,
+                label: '${eintrag.name} abhaken',
+                child: _NachgebenderKnopf(
+                  onTap: abhaken,
+                  child: Container(
+                    width: 30,
+                    height: 30,
+                    decoration: BoxDecoration(
+                      color: _weiss,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: const Color(0xFF9ED9BA),
+                        width: 2.5,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(width: 10),
+              const SizedBox(width: 10),
+            ],
             Container(
               width: 34,
               height: 34,
@@ -1009,7 +1172,7 @@ class _OffeneZeile extends StatelessWidget {
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                  if (eintrag.hinweis.isNotEmpty)
+                  if (hinweis.isNotEmpty)
                     Container(
                       margin: const EdgeInsets.only(top: 3),
                       padding: const EdgeInsets.symmetric(
@@ -1021,7 +1184,7 @@ class _OffeneZeile extends StatelessWidget {
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
-                        eintrag.hinweis,
+                        hinweis,
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
@@ -1041,27 +1204,21 @@ class _OffeneZeile extends StatelessWidget {
                   color: Color(0xFF9ED9BA),
                 ),
               ),
-            Semantics(
-              button: true,
-              label: 'Uhrzeit von ${eintrag.name} ändern',
-              child: InkWell(
-                borderRadius: BorderRadius.circular(12),
-                onTap: onUhrzeit,
-                child: Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: Text(
-                    eintrag.uhrzeit,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
-                      color: gedaempft,
-                      decoration: TextDecoration.underline,
-                      decorationColor: Color(0xFFB8DCC9),
-                    ),
+            if (onUhrzeit == null)
+              Padding(padding: const EdgeInsets.all(8), child: uhrzeit)
+            else
+              Semantics(
+                button: true,
+                label: 'Uhrzeit von ${eintrag.name} ändern',
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: onUhrzeit,
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: uhrzeit,
                   ),
                 ),
               ),
-            ),
           ],
         ),
       ),

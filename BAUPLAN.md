@@ -24,7 +24,7 @@ Eine Android-App für Menschen, die die Elementardiät machen, auch zusammen mit
 
 ## Heute (Tagesansicht)
 
-- Grundvorlage als Startpunkt, Zeilen können hinzugefügt und gelöscht werden.
+- Grundvorlage als Startpunkt: der Beispiel-Tagesablauf aus dem Fastenguide (6:00 Elektrolyte + Biofilmlöser, 6:15 Shake 1, 10:15 Binder, 12:15 Shake 2, 16:15 Binder, 18:15 Shake 3, 21:00 Elektrolyte + Biofilmlöser). Zeilen können hinzugefügt und gelöscht werden.
 - Jede Zeile ist komplett bearbeitbar: Name, Hinweistext und Uhrzeit.
 - Jede Zeile hat eine Art, zum Beispiel „Shake“ oder „Einnahme“.
 - Uhrzeiten lassen sich direkt in der Tagesansicht ändern. Alle nachfolgenden Einträge verschieben sich um denselben Abstand.
@@ -40,11 +40,12 @@ Eine Android-App für Menschen, die die Elementardiät machen, auch zusammen mit
 
 ## Einstellungen
 
-- Tagesziel in kcal.
+- Tagesziel in kcal (Standard: 2000). Bei einer Änderung werden die Mengen aller Zutaten im gleichen Verhältnis angepasst.
 - Shakes pro Tag. Bei einer Änderung verteilt die App die Shakes neu über das Zeitfenster, andere Einnahmen rücken mit, und die Mengen pro Shake werden passend zum Tagesziel neu berechnet.
 - MCT-Höchstmenge entfällt.
 - Einnahmezeiten entfallen hier, sie werden in der Tagesansicht eingestellt.
-- Zutaten als frei einstellbare Maske: Produktname und Kalorien pro 100 Gramm, direkt vom Etikett.
+- Zutaten als frei einstellbare Maske: Produktname und Kalorien pro 100 Gramm, direkt vom Etikett. Voreingestellt ist das Grundrezept aus dem Fastenguide für 2000 kcal, ohne Markennamen: 70 g Kollagenhydrolysat, 55 g Maltodextrin, 20 g MCT-Öl pro Shake. Die kcal pro 100 g werden im Einrichtungsassistenten abgefragt.
+- Aminosäuren: EAA-Presslinge, SMAP-Pulver oder keine (im Einrichtungsassistenten gefragt, in den Einstellungen änderbar). Presslinge stehen als Hinweis an jedem Shake (12 am Tag bei 2000 kcal, passend zum Tagesziel umgerechnet). SMAP-Pulver kommt als Zutat „SMAP“ ins Rezept.
 - Beim ersten Start ein kurzer Einrichtungsassistent für den Grundplan.
 - Testtag (Standard: Tag 15), im Einrichtungsassistenten und in den Einstellungen änderbar. Alle Test-Meilensteine richten sich danach.
 - „Neuen Durchgang starten“: beginnt wieder bei Tag 1, falls jemand die Diät wiederholen muss. Die bisherigen Tage bleiben im Verlauf erhalten.
@@ -55,7 +56,7 @@ Eine Android-App für Menschen, die die Elementardiät machen, auch zusammen mit
 - Sanfte Texte im Bakti-Ton, zum Beispiel: „Zeit für Shake 2. Bakti wartet schon.“ Keine medizinischen Aussagen.
 - Direkt aus der Benachrichtigung abhaken („Erledigt“), ohne die App zu öffnen. Bakti-Hüpfer und Fortschritt zählen dann ganz normal.
 - „Später erinnern“ verschiebt die Erinnerung um 15 Minuten.
-- Ruhezeiten (Standard: 23 bis 7 Uhr), in den Einstellungen änderbar. In dieser Zeit kommen keine Erinnerungen.
+- Ruhezeit in den Einstellungen ein- und ausschaltbar (Standard: aus, weil der Tagesplan früh beginnt; eingeschaltet 23 bis 7 Uhr, Zeiten änderbar). In dieser Zeit kommen keine Erinnerungen.
 - Erinnerungen wandern mit: Wird eine Uhrzeit verschoben (auch das automatische Nachrücken der folgenden Einträge), verschieben sich die Erinnerungen automatisch. Bereits abgehakte Zeilen erinnern nicht mehr.
 - Erinnerungen funktionieren offline und ohne Server, direkt auf dem Handy, auch wenn die App geschlossen ist und nach einem Neustart des Handys.
 - Beim ersten Start (im Einrichtungsassistenten) fragt die App einmal freundlich um Erlaubnis für Benachrichtigungen. Wird sie abgelehnt, läuft die App normal weiter, und in den Einstellungen gibt es einen Hinweis, wie man sie später einschaltet.

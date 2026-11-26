@@ -10,6 +10,7 @@ import '../daten/modell.dart';
 import '../design.dart';
 import '../heute/bakti.dart';
 import '../heute/bakti_spruch.dart';
+import '../heute/heute_seite.dart';
 import '../zustand.dart';
 import 'meilensteine.dart';
 
@@ -29,12 +30,16 @@ class KalenderSeite extends StatefulWidget {
     super.key,
     required this.zustand,
     required this.sichtbar,
+    this.onHeuteOeffnen,
   });
 
   final AppZustand zustand;
 
   /// Funken nur abspielen, wenn der Kalender auch zu sehen ist.
   final bool sichtbar;
+
+  /// Tippen auf heute wechselt zum Bereich „Heute“.
+  final VoidCallback? onHeuteOeffnen;
 
   @override
   State<KalenderSeite> createState() => _KalenderSeiteState();
@@ -55,6 +60,27 @@ class _KalenderSeiteState extends State<KalenderSeite> {
     final jetzt = widget.zustand.jetzt;
     final gesamt = jetzt.year * 12 + jetzt.month - 1 + seite - _heutigeSeite;
     return (gesamt ~/ 12, gesamt % 12 + 1);
+  }
+
+  /// Solange ein Tag offen ist, liegt der Kalender verdeckt darunter.
+  bool _tagOffen = false;
+
+  /// Öffnet einen Tag: heute im Bereich „Heute“, andere Tage als eigene
+  /// Seite zum Nachtragen oder als Vorschau.
+  Future<void> _tagOeffnen(String datum) async {
+    final zustand = widget.zustand;
+    if (datum == zustand.heuteDatum && !zustand.durchgang.abgeschlossen) {
+      widget.onHeuteOeffnen?.call();
+      return;
+    }
+    setState(() => _tagOffen = true);
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => HeuteSeite(zustand: zustand, datum: datum),
+      ),
+    );
+    // Zurück im Kalender: Ist der Tag jetzt geschafft, kommen die Funken.
+    if (mounted) setState(() => _tagOffen = false);
   }
 
   void _blaettern(int um) => _seiten.animateToPage(
@@ -169,7 +195,11 @@ class _KalenderSeiteState extends State<KalenderSeite> {
                             jahr: j,
                             monat: m,
                             zustand: zustand,
-                            sichtbar: widget.sichtbar && seite == _seite,
+                            sichtbar:
+                                widget.sichtbar &&
+                                seite == _seite &&
+                                !_tagOffen,
+                            onTagOeffnen: _tagOeffnen,
                           );
                         },
                       ),
@@ -240,12 +270,14 @@ class _Monat extends StatelessWidget {
     required this.monat,
     required this.zustand,
     required this.sichtbar,
+    required this.onTagOeffnen,
   });
 
   final int jahr;
   final int monat;
   final AppZustand zustand;
   final bool sichtbar;
+  final void Function(String datum) onTagOeffnen;
 
   @override
   Widget build(BuildContext context) {
@@ -273,6 +305,7 @@ class _Monat extends StatelessWidget {
                         zahl: t,
                         zustand: zustand,
                         sichtbar: sichtbar,
+                        onTagOeffnen: onTagOeffnen,
                       ),
                     },
                   ),
@@ -302,12 +335,14 @@ class _TagZelle extends StatelessWidget {
     required this.zahl,
     required this.zustand,
     required this.sichtbar,
+    required this.onTagOeffnen,
   });
 
   final String datum;
   final int zahl;
   final AppZustand zustand;
   final bool sichtbar;
+  final void Function(String datum) onTagOeffnen;
 
   @override
   Widget build(BuildContext context) {
@@ -339,71 +374,85 @@ class _TagZelle extends StatelessWidget {
       if (abschlusstag) 'Diät abgeschlossen',
     ].join(', ');
 
+    final oeffnen = zustand.kannTagOeffnen(datum);
+
     return Semantics(
       label: beschreibung,
+      button: oeffnen,
       excludeSemantics: true,
-      child: Center(
-        child: SizedBox(
-          width: 44,
-          height: 44,
-          child: Stack(
-            clipBehavior: Clip.none,
-            alignment: Alignment.center,
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: geschafft
-                      ? gruen
-                      : angefangen
-                      ? mintHell
-                      : null,
-                  border: angefangen
-                      ? Border.all(color: const Color(0xFF9ED9BA), width: 2)
-                      : null,
-                ),
-                child: Text(
-                  '$zahl',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
-                    color: geschafft ? Colors.white : dunkelgruen,
-                  ),
-                ),
-              ),
-              // Heute: Korallen-Rand mit etwas Abstand.
-              if (heute)
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: oeffnen ? () => onTagOeffnen(datum) : null,
+        child: Center(
+          child: SizedBox(
+            width: 44,
+            height: 44,
+            child: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.center,
+              children: [
                 Container(
-                  width: 44,
-                  height: 44,
+                  width: 38,
+                  height: 38,
+                  alignment: Alignment.center,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(color: koralle, width: 3),
+                    color: geschafft
+                        ? gruen
+                        : angefangen
+                        ? mintHell
+                        : null,
+                    border: angefangen
+                        ? Border.all(color: const Color(0xFF9ED9BA), width: 2)
+                        : null,
+                  ),
+                  child: Text(
+                    '$zahl',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      color: geschafft ? Colors.white : dunkelgruen,
+                    ),
                   ),
                 ),
-              // Wartetage: sanfter, gestrichelter Rahmen.
-              if (wartetag && !heute)
-                const CustomPaint(size: Size(44, 44), painter: _Gestrichelt()),
-              if (geschafft)
-                const Positioned(
-                  top: -2,
-                  right: -1,
-                  child: CustomPaint(size: Size(14, 14), painter: _Stern()),
-                ),
-              if (istTesttag)
-                const Positioned(
-                  bottom: -3,
-                  right: -3,
-                  child: _TesttagSymbol(),
-                ),
-              if (abschlusstag)
-                const Positioned(bottom: -3, right: -3, child: _PokalSymbol()),
-              if (funken)
-                _Funken(onFertig: () => zustand.funkenAbgespielt(datum)),
-            ],
+                // Heute: Korallen-Rand mit etwas Abstand.
+                if (heute)
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: koralle, width: 3),
+                    ),
+                  ),
+                // Wartetage: sanfter, gestrichelter Rahmen.
+                if (wartetag && !heute)
+                  const CustomPaint(
+                    size: Size(44, 44),
+                    painter: _Gestrichelt(),
+                  ),
+                if (geschafft)
+                  const Positioned(
+                    top: -2,
+                    right: -1,
+                    child: CustomPaint(size: Size(14, 14), painter: _Stern()),
+                  ),
+                if (istTesttag)
+                  const Positioned(
+                    bottom: -3,
+                    right: -3,
+                    child: _TesttagSymbol(),
+                  ),
+                if (abschlusstag)
+                  const Positioned(
+                    bottom: -3,
+                    right: -3,
+                    child: _PokalSymbol(),
+                  ),
+                if (funken)
+                  _Funken(onFertig: () => zustand.funkenAbgespielt(datum)),
+              ],
+            ),
           ),
         ),
       ),

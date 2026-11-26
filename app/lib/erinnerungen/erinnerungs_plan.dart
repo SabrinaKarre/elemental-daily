@@ -137,13 +137,14 @@ List<Erinnerung> erinnerungenBerechnen(
       );
       if (!zeit.isAfter(jetzt)) continue;
       final spruch = baktiErinnerungsSpruch(eintrag.art);
+      final hinweis = hinweisMitZusatz(eintrag, e);
       ergebnis.add(
         Erinnerung(
           datum: datum,
           eintragId: eintrag.id,
           zeit: zeit,
           titel: 'Zeit für ${eintrag.name}',
-          text: eintrag.hinweis.isEmpty ? spruch : '$spruch ${eintrag.hinweis}',
+          text: hinweis.isEmpty ? spruch : '$spruch $hinweis',
         ),
       );
     }

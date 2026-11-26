@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'hilfe.dart';
+
 import 'package:elemental_daily/daten/modell.dart';
 import 'package:elemental_daily/daten/planung.dart';
 import 'package:elemental_daily/main.dart';
@@ -20,7 +22,7 @@ void handyGross(WidgetTester tester) {
 void main() {
   group('Shakes verteilen', () {
     test('von 3 auf 2: erster und letzter bleiben, Binder rücken mit', () {
-      expect(zeiten(shakesVerteilen(grundvorlage(), 2)), [
+      expect(zeiten(shakesVerteilen(testVorlage(), 2)), [
         '07:30 Elektrolyte',
         '07:45 Shake 1',
         '11:15 Binder 1',
@@ -31,7 +33,7 @@ void main() {
     });
 
     test('von 3 auf 4: gleichmäßig dazwischen, neuer Shake heißt Shake 4', () {
-      expect(zeiten(shakesVerteilen(grundvorlage(), 4)), [
+      expect(zeiten(shakesVerteilen(testVorlage(), 4)), [
         '07:30 Elektrolyte',
         '07:45 Shake 1',
         '11:05 Shake 2',
@@ -44,7 +46,7 @@ void main() {
     });
 
     test('neue Shakes übernehmen Hinweis und Mengen vom ersten', () {
-      final plan = grundvorlage();
+      final plan = testVorlage();
       plan[1].mengen = {'kollagen': 60};
       final neu = shakesVerteilen(
         plan,
@@ -55,7 +57,7 @@ void main() {
     });
 
     test('eigene Shake-Namen bleiben', () {
-      final plan = grundvorlage();
+      final plan = testVorlage();
       plan[1].name = 'Frühstücks-Shake';
       final neu = shakesVerteilen(plan, 2);
       expect(
@@ -65,7 +67,7 @@ void main() {
     });
 
     test('der alte Plan bleibt unverändert', () {
-      final plan = grundvorlage();
+      final plan = testVorlage();
       shakesVerteilen(plan, 2);
       expect(plan.length, 7);
       expect(plan[3].uhrzeit, '12:45');
@@ -88,7 +90,7 @@ void main() {
     });
 
     test('alle Shakes bekommen dasselbe Rezept', () {
-      final plan = grundvorlage();
+      final plan = testVorlage();
       mengenAnsZielAnpassen(
         plan,
         [kollagen, malto],
@@ -102,7 +104,7 @@ void main() {
     });
 
     test('ohne Mengen passiert nichts', () {
-      final plan = grundvorlage();
+      final plan = testVorlage();
       mengenAnsZielAnpassen(plan, [kollagen, malto], 1200);
       expect(plan.every((e) => e.mengen.isEmpty), isTrue);
     });
@@ -111,7 +113,7 @@ void main() {
   group('Einstellungen im Zustand', () {
     AppZustand mitRezept() {
       final z = AppZustand(
-        AppDaten(angelegtAm: morgens, einrichtungFertig: true),
+        testDaten(angelegtAm: morgens, einrichtungFertig: true),
         uhr: () => morgens,
       );
       z.rezeptSpeichern(
@@ -158,7 +160,7 @@ void main() {
     test('neuer Durchgang: heute ist wieder Tag 1, alte Tage bleiben', () {
       var zeit = morgens;
       final z = AppZustand(
-        AppDaten(angelegtAm: zeit, einrichtungFertig: true),
+        testDaten(angelegtAm: zeit, einrichtungFertig: true),
         uhr: () => zeit,
       );
       z.abhaken(z.heute.plan.first.id, erledigt: true);
@@ -177,7 +179,7 @@ void main() {
       tester,
     ) async {
       handyGross(tester);
-      final z = AppZustand(AppDaten(angelegtAm: morgens), uhr: () => morgens);
+      final z = AppZustand(testDaten(angelegtAm: morgens), uhr: () => morgens);
       await tester.pumpWidget(ElementalDailyApp(zustand: z));
 
       expect(find.text('Hallo, ich bin Bakti!'), findsOneWidget);
@@ -199,19 +201,11 @@ void main() {
       await tester.tap(find.text('Weiter'));
       await tester.pumpAndSettle();
 
-      // Zutaten
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Produkt'),
-        'Kollagen',
-      );
-      await tester.enterText(
-        find.widgetWithText(TextField, 'kcal pro 100 g'),
-        '360',
-      );
-      await tester.enterText(
-        find.widgetWithText(TextField, 'g pro Shake'),
-        '100',
-      );
+      // Zutaten: Grundrezept steht schon da, kcal vom Etikett eintragen.
+      final kcalFelder = find.widgetWithText(TextField, 'kcal pro 100 g');
+      for (final (i, kcal) in ['360', '380', '900'].indexed) {
+        await tester.enterText(kcalFelder.at(i), kcal);
+      }
       await tester.pump();
       await tester.tap(find.text('Weiter'));
       await tester.pumpAndSettle();
@@ -236,7 +230,7 @@ void main() {
 
     testWidgets('Zutaten lassen sich überspringen', (tester) async {
       handyGross(tester);
-      final z = AppZustand(AppDaten(angelegtAm: morgens), uhr: () => morgens);
+      final z = AppZustand(testDaten(angelegtAm: morgens), uhr: () => morgens);
       await tester.pumpWidget(ElementalDailyApp(zustand: z));
       for (final knopf in ['Los geht’s', 'Weiter', 'Weiter']) {
         await tester.tap(find.text(knopf));
@@ -259,7 +253,7 @@ void main() {
     ) async {
       handyGross(tester);
       final z = AppZustand(
-        AppDaten(angelegtAm: morgens, einrichtungFertig: true),
+        testDaten(angelegtAm: morgens, einrichtungFertig: true),
         uhr: () => morgens,
       );
       await tester.pumpWidget(ElementalDailyApp(zustand: z));

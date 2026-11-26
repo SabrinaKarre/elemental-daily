@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'hilfe.dart';
+
 import 'package:elemental_daily/daten/modell.dart';
 import 'package:elemental_daily/entwicklung/pdf_uebersicht.dart';
 import 'package:elemental_daily/main.dart';
@@ -13,10 +15,10 @@ AppZustand beispiel() {
   var zeit = DateTime(2026, 11, 1, 20);
   final kollagen = Zutat(name: 'Kollagen', kcalPro100g: 360);
   final z = AppZustand(
-    AppDaten(
+    testDaten(
       angelegtAm: zeit,
       einrichtungFertig: true,
-      einstellungen: Einstellungen(zutaten: [kollagen]),
+      einstellungen: Einstellungen(tagesziel: 1400, zutaten: [kollagen]),
     ),
     uhr: () => zeit,
   );

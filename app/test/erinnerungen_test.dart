@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'hilfe.dart';
+
 import 'package:elemental_daily/daten/modell.dart';
 import 'package:elemental_daily/erinnerungen/benachrichtigungen.dart';
 import 'package:elemental_daily/erinnerungen/erinnerungs_plan.dart';
@@ -42,7 +44,7 @@ class TestBenachrichtigungen implements Benachrichtigungen {
 AppZustand neuerZustand({DateTime? jetzt, Benachrichtigungen? b}) {
   final zeit = jetzt ?? morgens;
   return AppZustand(
-    AppDaten(angelegtAm: zeit, einrichtungFertig: true),
+    testDaten(angelegtAm: zeit, einrichtungFertig: true),
     benachrichtigungen: b,
     uhr: () => zeit,
   );
@@ -205,7 +207,7 @@ void main() {
 
   group('Gespeichert', () {
     test('alte Dateien ohne Erinnerungs-Angaben bekommen Standardwerte', () {
-      final json = AppDaten(angelegtAm: morgens).toJson();
+      final json = testDaten(angelegtAm: morgens).toJson();
       final e = json['einstellungen'] as Map<String, dynamic>
         ..remove('erinnerungenAn')
         ..remove('ruheVon')
@@ -282,7 +284,7 @@ void main() {
       handyGross(tester);
       final b = TestBenachrichtigungen();
       final z = AppZustand(
-        AppDaten(angelegtAm: morgens),
+        testDaten(angelegtAm: morgens),
         benachrichtigungen: b,
         uhr: () => morgens,
       );

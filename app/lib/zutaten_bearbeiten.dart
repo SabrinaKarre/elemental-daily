@@ -19,6 +19,7 @@ Future<Rezept?> zutatenBearbeiten(
   required Map<String, double> gramm,
   required int tagesziel,
   required int shakesProTag,
+  List<ZutatVorschlag> vorschlag = const [],
 }) => showModalBottomSheet<Rezept>(
   context: context,
   isScrollControlled: true,
@@ -37,6 +38,7 @@ Future<Rezept?> zutatenBearbeiten(
             gramm: gramm,
             tagesziel: tagesziel,
             shakesProTag: shakesProTag,
+            vorschlag: vorschlag,
             knopfText: 'Speichern',
             onFertig: (rezept) => Navigator.pop(context, rezept),
             onAbbrechen: () => Navigator.pop(context),
@@ -47,8 +49,27 @@ Future<Rezept?> zutatenBearbeiten(
   ),
 );
 
+/// Vorschlag für eine Zutat ohne kcal: Die stehen auf dem Etikett und
+/// werden von der Nutzerin eingetragen.
+typedef ZutatVorschlag = ({String name, double? gramm});
+
+/// Das Grundrezept als Vorschlag, mit SMAP als vierter Zutat, falls
+/// SMAP-Pulver genommen wird (Menge vom Etikett oder der Betreuung).
+List<ZutatVorschlag> grundrezeptVorschlag(Aminosaeuren aminosaeuren) => [
+  for (final z in grundrezept) (name: z.name, gramm: z.gramm),
+  if (aminosaeuren == Aminosaeuren.smap) (name: 'SMAP', gramm: null),
+];
+
 /// Eine Zeile, solange noch getippt wird.
 class _Zeile {
+  _Zeile.vorschlag(ZutatVorschlag v)
+    : id = null,
+      name = TextEditingController(text: v.name),
+      kcal = TextEditingController(),
+      gramm = TextEditingController(
+        text: v.gramm == null ? '' : zahlText(v.gramm!),
+      );
+
   _Zeile(Zutat? zutat, double? gramm)
     : id = zutat?.id,
       name = TextEditingController(text: zutat?.name ?? ''),
@@ -89,9 +110,14 @@ class ZutatenEingabe extends StatefulWidget {
     required this.onFertig,
     this.onAbbrechen,
     this.ueberschrift = true,
+    this.vorschlag = const [],
   });
 
   final List<Zutat> zutaten;
+
+  /// Gibt es noch keine Zutaten, stehen diese schon da (z. B. das
+  /// Grundrezept), nur die kcal fehlen.
+  final List<ZutatVorschlag> vorschlag;
   final Map<String, double> gramm;
   final int tagesziel;
   final int shakesProTag;
@@ -105,9 +131,14 @@ class ZutatenEingabe extends StatefulWidget {
 }
 
 class _ZutatenEingabeState extends State<ZutatenEingabe> {
-  late final List<_Zeile> _zeilen = widget.zutaten.isEmpty
-      ? [_Zeile(null, null)]
-      : [for (final z in widget.zutaten) _Zeile(z, widget.gramm[z.id])];
+  late final List<_Zeile> _zeilen = widget.zutaten.isNotEmpty
+      ? [for (final z in widget.zutaten) _Zeile(z, widget.gramm[z.id])]
+      : widget.vorschlag.isNotEmpty
+      ? [for (final v in widget.vorschlag) _Zeile.vorschlag(v)]
+      : [_Zeile(null, null)];
+
+  bool get _mitVorschlag =>
+      widget.zutaten.isEmpty && widget.vorschlag.isNotEmpty;
 
   @override
   void dispose() {
@@ -166,9 +197,14 @@ class _ZutatenEingabeState extends State<ZutatenEingabe> {
           ),
           const SizedBox(height: 4),
         ],
-        const Text(
-          'Name und Kalorien pro 100 g, so wie es auf dem Etikett steht. '
-          'Dazu die Gramm pro Shake.',
+        Text(
+          _mitVorschlag
+              ? 'Hier steht schon das Grundrezept für 2000 kcal am Tag. Trag '
+                    'bei jeder Zutat die Kalorien pro 100 g von deinem Etikett '
+                    'ein. Alles lässt sich ändern, stimm es gern mit deiner '
+                    'Betreuung ab.'
+              : 'Name und Kalorien pro 100 g, so wie es auf dem Etikett steht. '
+                    'Dazu die Gramm pro Shake.',
           style: klein,
         ),
         const SizedBox(height: 16),
@@ -182,7 +218,8 @@ class _ZutatenEingabeState extends State<ZutatenEingabe> {
                     Expanded(
                       child: TextField(
                         controller: z.name,
-                        autofocus: widget.zutaten.isEmpty && i == 0,
+                        autofocus:
+                            widget.zutaten.isEmpty && !_mitVorschlag && i == 0,
                         textCapitalization: TextCapitalization.sentences,
                         decoration: eingabeFeld('Produkt'),
                         onChanged: (_) => setState(() {}),
