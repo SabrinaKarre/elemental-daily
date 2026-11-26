@@ -1,2 +1,3 @@
 # Vertrauliche Gesundheitsdaten nie mit ins Code-Archiv nehmen
-daten/
+# (nur der oberste Ordner „daten“, nicht app/lib/daten mit dem Code)
+/daten/
