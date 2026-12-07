@@ -111,7 +111,7 @@ Bakti im Tagesverlauf:
 - Etwa die Hälfte erledigt: „Halber Tag, halbe Miete. Du machst das gut.“
 - Nur noch einer offen: „Nur noch einer! Fast geschafft.“
 - Tag abgeschlossen: „Tag geschafft!“ (mit Konfetti)
-- Abends, Tag nicht ganz geschafft: „Nicht alles hat geklappt, und das ist völlig okay. Morgen ist ein neuer Tag.“
+- Einen eigenen Abendspruch gibt es nicht (entschieden am 07.12.2026). Diese Sprüche gelten vorläufig, bis die neuen Etappen-Sprüche kommen.
 
 ## Ende der Diät
 

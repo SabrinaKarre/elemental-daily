@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'hilfe.dart';
@@ -62,36 +63,36 @@ void main() {
   });
 
   testWidgets('Einzelne Zeile in der Liste abhaken', (tester) async {
-    await tester.pumpWidget(ElementalDailyApp(zustand: zustandUm(morgens)));
+    final zustand = zustandUm(morgens);
+    await tester.pumpWidget(ElementalDailyApp(zustand: zustand));
 
+    // Auch der Eintrag aus „Als Nächstes“ steht in der Liste
+    // (morgens und abends, vorher stand nur die vom Abend in der Liste).
+    expect(find.bySemanticsLabel('Elektrolyte abhaken'), findsNWidgets(2));
+
+    await tester.ensureVisible(find.bySemanticsLabel('Binder 1 abhaken'));
+    await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Binder 1 abhaken'));
     await tester.pumpAndSettle();
-    expect(find.text('1/7'), findsOneWidget);
+    expect(zustand.heute.erledigt, hasLength(1));
     // Elektrolyte bleiben als Nächstes stehen.
+    await tester.drag(find.byType(ListView), const Offset(0, 2000));
+    await tester.pumpAndSettle();
+    expect(find.text('1/7'), findsOneWidget);
     expect(find.text('ALS NÄCHSTES · 07:30'), findsOneWidget);
   });
 
-  testWidgets('Abends kein Trost-Spruch, solange der Tag noch läuft', (
-    tester,
-  ) async {
-    // 21:45, der letzte Eintrag ist um 22:00. Er wird zuerst abgehakt.
-    final zustand = zustandUm(DateTime(2026, 11, 2, 21, 45));
-    await tester.pumpWidget(ElementalDailyApp(zustand: zustand));
-    final letzter = zustand.sortierterPlan(zustand.heute).last;
-    zustand.abhaken(letzter.id, erledigt: true);
-    await tester.pumpAndSettle();
-    expect(find.textContaining('völlig okay'), findsNothing);
-
-    // Um 23:30 ist der Tag vorbei, dann darf Bakti trösten.
+  testWidgets('Kein Abendspruch, auch spät abends nicht', (tester) async {
     final spaet = zustandUm(DateTime(2026, 11, 2, 23, 30));
     await tester.pumpWidget(ElementalDailyApp(zustand: spaet));
     await tester.pumpAndSettle();
-    expect(find.textContaining('völlig okay'), findsOneWidget);
+    expect(find.text('Schöner Abend'), findsNothing);
+    expect(find.text('Guten Morgen'), findsOneWidget);
   });
 
   group('Bakti sagt', () {
-    String text(int erledigt, {bool vorbei = false}) =>
-        baktiSpruch(erledigt: erledigt, gesamt: 8, allesVorbei: vorbei).text;
+    String text(int erledigt) =>
+        baktiSpruch(erledigt: erledigt, gesamt: 8).text;
 
     test('passend zum Fortschritt', () {
       expect(text(0), contains('sanft starten'));
@@ -99,13 +100,9 @@ void main() {
       expect(text(4), contains('Halber Tag'));
       expect(text(7), contains('Nur noch einer'));
       expect(
-        baktiSpruch(erledigt: 8, gesamt: 8, allesVorbei: false).titel,
+        baktiSpruch(erledigt: 8, gesamt: 8).titel,
         'Tag geschafft!',
       );
-    });
-
-    test('abends tröstend, wenn nicht alles geklappt hat', () {
-      expect(text(5, vorbei: true), contains('völlig okay'));
     });
   });
 

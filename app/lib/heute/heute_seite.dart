@@ -176,8 +176,6 @@ class _HeuteSeiteState extends State<HeuteSeite> {
             .where((e) => tag.erledigt.contains(e.id))
             .toList();
         final offene = plan.where((e) => !tag.erledigt.contains(e.id)).toList();
-        final jetzt = zustand.jetzt;
-        final minutenJetzt = jetzt.hour * 60 + jetzt.minute;
         final BaktiSpruch spruch = art == TagArt.vorschau
             ? (
                 titel: 'Vorschau',
@@ -186,16 +184,7 @@ class _HeuteSeiteState extends State<HeuteSeite> {
                     'du, wenn der Tag da ist.',
                 stimmung: BaktiStimmung.froehlich,
               )
-            : baktiSpruch(
-                erledigt: erledigte.length,
-                gesamt: plan.length,
-                // Erst wenn auch der letzte Eintrag des Tages über eine
-                // Stunde her ist, nicht schon, wenn nur der letzte offene
-                // vorbei ist. Vergangene Tage sind ganz vorbei.
-                allesVorbei:
-                    offene.isNotEmpty &&
-                    (!heute || plan.last.minuten + 60 < minutenJetzt),
-              );
+            : baktiSpruch(erledigt: erledigte.length, gesamt: plan.length);
         // Der Punkt in der Korallen-Karte: heute „Als Nächstes“, an
         // vergangenen Tagen „Noch offen“, in der Vorschau keiner.
         final naechster = art == TagArt.vorschau ? null : offene.firstOrNull;
@@ -250,7 +239,9 @@ class _HeuteSeiteState extends State<HeuteSeite> {
                 _Liste(
                   einstellungen: zustand.daten.einstellungen,
                   erledigte: erledigte,
-                  offene: naechster == null ? offene : offene.skip(1).toList(),
+                  // Auch der Eintrag aus der Korallen-Karte steht in der
+                  // Liste, damit der Tagesablauf vollständig zu sehen ist.
+                  offene: offene,
                   erledigteOffen: _erledigteOffen,
                   onErledigteUmschalten: () =>
                       setState(() => _erledigteOffen = !_erledigteOffen),

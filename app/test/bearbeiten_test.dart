@@ -131,9 +131,9 @@ void main() {
       final z = neuerZustand();
       await tester.pumpWidget(ElementalDailyApp(zustand: z));
 
-      // Der erste Plus-Knopf in der Liste liegt vor Shake 1 (nach den
-      // Elektrolyten um 07:30 in „Als Nächstes“).
-      await tester.tap(find.bySemanticsLabel('Zeile einfügen').first);
+      // Der zweite Plus-Knopf in der Liste liegt zwischen den Elektrolyten
+      // um 07:30 und Shake 1 (der erste liegt vor den Elektrolyten).
+      await tester.tap(find.bySemanticsLabel('Zeile einfügen').at(1));
       await tester.pumpAndSettle();
       expect(find.text('Neuer Eintrag'), findsOneWidget);
 

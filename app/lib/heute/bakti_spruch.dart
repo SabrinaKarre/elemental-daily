@@ -4,26 +4,15 @@ enum BaktiStimmung { verschlafen, froehlich, feiert }
 
 typedef BaktiSpruch = ({String titel, String text, BaktiStimmung stimmung});
 
-/// [allesVorbei]: Die Zeit des letzten offenen Eintrags ist schon länger
-/// vorbei, der Tag wird also nicht mehr ganz geschafft.
-BaktiSpruch baktiSpruch({
-  required int erledigt,
-  required int gesamt,
-  required bool allesVorbei,
-}) {
+/// Vorläufig, bis die neuen Etappen-Sprüche kommen. Einen eigenen
+/// Abendspruch gibt es nicht mehr (entschieden am 07.12.2026).
+BaktiSpruch baktiSpruch({required int erledigt, required int gesamt}) {
   final offen = gesamt - erledigt;
   if (gesamt > 0 && offen == 0) {
     return (
       titel: 'Tag geschafft!',
       text: 'Alles erledigt. Ich feiere mit dir!',
       stimmung: BaktiStimmung.feiert,
-    );
-  }
-  if (allesVorbei) {
-    return (
-      titel: 'Schöner Abend',
-      text: 'Nicht alles hat geklappt, und das ist völlig okay. Morgen ist ein neuer Tag.',
-      stimmung: BaktiStimmung.froehlich,
     );
   }
   if (erledigt == 0) {
